@@ -73,7 +73,7 @@ th:first-child{border-top-left-radius:10px}th:last-child{border-top-right-radius
 .hero{background:#0B3D91;color:#fff;padding:14px 16px 46px;border-bottom:4px solid #FFC000;margin:0 0 0}
 .hero .d{font-size:12px;color:#BFD7FF}.hero .g{font-size:19px;font-weight:bold;margin-top:2px}.hero .u{font-size:12px;color:#FFC000;margin-top:8px}
 .over{margin-top:-36px;position:relative;z-index:2}
-.qa{grid-template-columns:repeat(4,minmax(0,1fr))}
+.qa{grid-template-columns:repeat(5,minmax(0,1fr))}
 .qa div{background:#fff;padding:12px 4px 10px;cursor:pointer}
 .qa .qi{width:46px;height:46px;border-radius:15px;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;background:#0B3D91;color:#FFC000;position:relative;font-size:0}
 .qa .qi .svg{width:24px;height:24px}
@@ -270,6 +270,13 @@ function actualizar(aviso){
 /* ───────── utilidades de datos ───────── */
 function cursos(){return Object.keys(DB.cursos).map(function(k){return DB.cursos[k]}).sort(function(a,b){return a.c<b.c?-1:1})}
 function trimAct(C){return Number((C&&C.tr)||(DB.meta&&DB.meta.trim)||1)}
+/* Trimestre que se está viendo en Inicio y Resumen del curso (null = el actual). */
+var VT=null;
+function tVer(C){return VT||trimAct(C)}
+function prT(E,C){return tVer(C)===trimAct(C)?E.pr:promEst(E,C,tVer(C))}
+function pendT(E,C){return tVer(C)===trimAct(C)?E.pe.filter(function(p){return p.st!=='REC'}).length:neTrim(E,tVer(C))}
+function verTrim(n){VT=Number(n)===trimAct(null)?null:Number(n);ruta()}
+function tSel(){var t=VT||trimAct(null);return '<div class="seg noprint" style="margin:0 0 10px">'+[1,2,3].map(function(n){return '<button class="'+(t===n?'on':'')+'" onclick="verTrim('+n+')">'+ord(n)+' trim.'+(n===trimAct(null)?' (actual)':'')+'</button>'}).join('')+'</div>'}
 function tDe(g,t){return (g.t||[]).filter(function(x){return Number(x.t)===Number(t)})[0]||null}
 function totTrim(g,t){var T=tDe(g,t);if(!T)return null;return T.tot!=null?T.tot:T.pf}
 function promEst(E,C,t){
@@ -298,6 +305,7 @@ function ruta(){
   if(h[0]==='mej')return verMejoras();
   if(h[0]==='casos')return verCasos();
   if(h[0]==='notas')return verNotas();
+  if(h[0]==='asis')return verAsis();
   if(h[0]==='rub')return verRubrica();
   if(h[0]==='cursos')return verCursos();
   if(h[0]==='cambios')return verCambios();
@@ -317,9 +325,9 @@ function ic(n){return '<svg class="svg" viewBox="0 0 24 24" aria-hidden="true">'
 function nCasos(){var G=DB&&DB.glob&&DB.glob.casos;if(!G)return 0;return (G.lista||[]).filter(function(c){return c.vencido||c.etapa==='ENVIAR'}).length}
 function nCambios(){try{return colaPend().length}catch(e){return 0}}
 function navPintar(){
-  if(!DB)return;var r=location.hash.replace(/^#/,'').split('/')[0],k={'':'ini',e:'cur',c:'cur',r:'cur',cursos:'cur',notas:'not',rub:'rub',mej:'mej',casos:'cas',cambios:'cam'}[r]||'';
+  if(!DB)return;var r=location.hash.replace(/^#/,'').split('/')[0],k={'':'ini',e:'cur',c:'cur',r:'cur',cursos:'cur',notas:'not',asis:'asi',rub:'rub',mej:'mej',casos:'cas',cambios:'cam'}[r]||'';
   var nc=nCasos(),np=nCambios(),bd=function(n){return n?'<i class="bdg">'+n+'</i>':''};
-  var it=[['ini','','home','Inicio'],['cur','cursos','school','Cursos'],['not','notas','pencil','Registrar notas'],['rub','rub','list','Calificar con rúbrica'],['mej','mej','trend','Mejoras'],['cas','casos','clip','Mis casos',nc],['cam','cambios','bell','Cambios enviados',np]];
+  var it=[['ini','','home','Inicio'],['cur','cursos','school','Cursos'],['not','notas','pencil','Registrar notas'],['asi','asis','check','Tomar asistencia'],['rub','rub','list','Calificar con rúbrica'],['mej','mej','trend','Mejoras'],['cas','casos','clip','Mis casos',nc],['cam','cambios','bell','Cambios enviados',np]];
   var m=DB.meta||{},doc=String(m.docente||'Docente'),ini=doc.replace(/^(mgtr|lic|msc|dr|ing)\.?\s+/i,'').split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase();
   $('side').innerHTML='<div class="lg"><span class="ini">'+esc(ini||'D')+'</span><div><b>Sistema docente</b><small>'+esc(ultimaHora()||'')+'</small></div></div>'+
     it.map(function(x){return '<a class="'+(k===x[0]?'on':'')+'" onclick="ir(\''+x[1]+'\')">'+ic(x[2])+'<span>'+x[3]+'</span>'+bd(x[4]||0)+'</a>'}).join('');
@@ -335,7 +343,7 @@ function anillo(pct,txt,sub,col,tam){tam=tam||78;var r=30,c=2*Math.PI*r,l=Math.m
 function iniciales(n){var p=String(n||'').split(/\s+/).filter(Boolean);return ((p[0]||'').charAt(0)+(p[2]||p[1]||'').charAt(0)).toUpperCase()}
 function verCursos(){$('tt').textContent='Mis cursos';var h='<div class="wrap"><div class="card"><div class="h">Mis cursos</div>'+htmlCursos()+'</div></div>';$('app').innerHTML=h}
 function htmlCursos(){var C=cursos();if(!C.length)return '<div class="vac">No hay cursos enviados todavía.</div>';
-  return C.map(function(c){var con=c.e.filter(function(E){return t2(E.pr)!=null}),b=con.filter(function(E){return t2(E.pr)<min()}).length,ok=con.length-b,pc=con.length?ok/con.length:0;
+  return C.map(function(c){var con=c.e.filter(function(E){return t2(prT(E,c))!=null}),b=con.filter(function(E){return t2(prT(E,c))<min()}).length,ok=con.length-b,pc=con.length?ok/con.length:0;
     return '<div class="li" onclick="ir(\'c/'+c.id+'\')"><div class="x"><b>'+esc(c.c)+'</b><small>'+c.e.length+' estudiantes · '+esc(c.as.join(', '))+'</small><div class="mb"><i style="width:'+Math.round(pc*100)+'%;background:'+(pc>=.8?'#0B3D91':'#E39A1B')+'"></i></div></div>'+(b?'<span class="pill pr">'+b+' bajo '+min()+'</span>':'<span class="pill pv">Todos sobre '+min()+'</span>')+'</div>'}).join('')}
 function verCambios(){$('tt').textContent='Cambios enviados';$('app').innerHTML='<div class="wrap"><div id="colaBox"></div></div>';pintarCola();if(!COLA.length)$('colaBox').innerHTML='<div class="card vac">Todavía no ha enviado cambios desde esta página.</div>'}
 
@@ -344,19 +352,19 @@ function verCambios(){$('tt').textContent='Cambios enviados';$('app').innerHTML=
 function inicio(){
   $('tt').textContent='Inicio';
   var C=cursos(),tot=0,bajo=0,ne=0,con=0,html='';
-  C.forEach(function(c){c.e.forEach(function(E){tot++;var p=t2(E.pr);if(p!=null){con++;if(p<min())bajo++}if(E.pe.some(function(x){return x.st==='VENC'||x.st==='CLASE'}))ne++})});
+  C.forEach(function(c){c.e.forEach(function(E){tot++;var p=t2(prT(E,c));if(p!=null){con++;if(p<min())bajo++}if(tVer(c)===trimAct(c)?E.pe.some(function(x){return x.st==='VENC'||x.st==='CLASE'}):neTrim(E,tVer(c))>0)ne++})});var tv=VT||trimAct(null),tl=ord(tv)+' trimestre'+(VT?'':' · actual');
   var m=DB.meta||{},pc=con?(con-bajo)/con:0,nc=nCasos();
   html+='<div class="hero noprint"><div class="d">'+esc(fechaHoy())+'</div><div class="g">'+saludo()+(m.docente?', '+esc(String(m.docente).split(/\s+/).slice(0,2).join(' ')):'')+'</div><div class="u">'+ic('check')+' '+esc(ultimaHora()||'Sin datos todavía')+'</div></div>';
   html+='<div class="wrap" style="padding-top:0"><div class="card sbox over" style="padding:10px 12px"><input type="search" id="q" placeholder="🔎 Buscar estudiante (nombre o apellido)…" autocomplete="off" oninput="buscar()"><div id="sug"></div></div>';
-  html+='<div class="kp qa noprint">'+[['notas','pencil','Registrar notas',0],['rub','list','Calificar con rúbrica',0],['mej','trend','Mejoras',0],['casos','clip','Mis casos',nc]].map(function(x){
+  html+='<div class="kp qa noprint">'+[['notas','pencil','Registrar notas',0],['asis','check','Tomar asistencia',0],['rub','list','Calificar con rúbrica',0],['mej','trend','Mejoras',0],['casos','clip','Mis casos',nc]].map(function(x){
     return '<div onclick="ir(\''+x[0]+'\')"><b class="qi">'+ic(x[1])+(x[3]?'<i class="bdg">'+x[3]+'</i>':'')+'</b><span>'+x[2]+'</span></div>'}).join('')+'</div>';
-  html+='<div class="kp"><div><b>'+C.length+'</b><span>Cursos</span></div><div><b>'+tot+'</b><span>Estudiantes</span></div><div style="background:#FDE3E3;border-color:#F7C9C9"><b class="rojo">'+bajo+'</b><span style="color:#9B1C1C">Bajo '+min()+' (trimestre actual)</span></div><div style="background:#FFF1CC;border-color:#F5E0A3"><b style="color:#8A5A00">'+ne+'</b><span style="color:#8A5A00">Con trabajos sin entregar</span></div></div>';
-  html+='<div class="grid2"><div><div class="card ring">'+anillo(pc,Math.round(pc*100)+'%','',pc>=.8?'#0B3D91':'#E39A1B')+'<div style="flex:1"><b style="font-size:14.5px">Sobre '+min()+' este trimestre</b><div class="muted" style="margin-top:3px">'+(con-bajo)+' de '+con+' estudiantes con promedio</div></div></div>';
+  html+=tSel()+'<div class="kp"><div><b>'+C.length+'</b><span>Cursos</span></div><div><b>'+tot+'</b><span>Estudiantes</span></div><div style="background:#FDE3E3;border-color:#F7C9C9"><b class="rojo">'+bajo+'</b><span style="color:#9B1C1C">Bajo '+min()+' ('+tl+')</span></div><div style="background:#FFF1CC;border-color:#F5E0A3"><b style="color:#8A5A00">'+ne+'</b><span style="color:#8A5A00">Con trabajos sin entregar</span></div></div>';
+  html+='<div class="grid2"><div><div class="card ring">'+anillo(pc,Math.round(pc*100)+'%','',pc>=.8?'#0B3D91':'#E39A1B')+'<div style="flex:1"><b style="font-size:14.5px">Sobre '+min()+' · '+tl+'</b><div class="muted" style="margin-top:3px">'+(con-bajo)+' de '+con+' estudiantes con promedio</div></div></div>';
   html+='<div class="card"><div class="h">Mis cursos</div>'+htmlCursos()+'</div></div>';
-  html+='<div class="card"><div class="h">Necesitan atención (trimestre actual)</div>';
-  var L=[];C.forEach(function(c){c.e.forEach(function(E,i){var p=t2(E.pr),n=E.pe.filter(function(x){return x.st!=='REC'&&x.st!=='PLAZO'}).length;if((p!=null&&p<min())||n>=3)L.push({c:c,E:E,i:i,p:p,n:n})})});
+  html+='<div class="card"><div class="h">Necesitan atención ('+tl+')</div>';
+  var L=[];C.forEach(function(c){c.e.forEach(function(E,i){var p=t2(prT(E,c)),n=tVer(c)===trimAct(c)?E.pe.filter(function(x){return x.st!=='REC'&&x.st!=='PLAZO'}).length:neTrim(E,tVer(c));if((p!=null&&p<min())||n>=3)L.push({c:c,E:E,i:i,p:p,n:n})})});
   L.sort(function(a,b){return (a.p==null?99:a.p)-(b.p==null?99:b.p)});
-  L.slice(0,40).forEach(function(x){var r=x.p!=null&&x.p<min();html+='<div class="li" onclick="ir(\'e/'+x.c.id+'/'+x.i+'\')"><span class="av '+(r?'r':'a')+'">'+esc(iniciales(x.E.n))+'</span><div class="x"><b>'+esc(x.E.n)+'</b><small>'+esc(x.c.c)+(x.n?' · <span style="color:#8A5A00">'+x.n+' sin entregar</span>':'')+'</small></div><span class="np '+(r?(x.p<5?'r':'rl'):'b')+'">'+f2(x.p)+'</span></div>'});
+  L.slice(0,40).forEach(function(x){var r=x.p!=null&&x.p<min();html+='<div class="li" onclick="ir(\'e/'+x.c.id+'/'+x.i+(VT?'/'+VT:'')+'\')"><span class="av '+(r?'r':'a')+'">'+esc(iniciales(x.E.n))+'</span><div class="x"><b>'+esc(x.E.n)+'</b><small>'+esc(x.c.c)+(x.n?' · <span style="color:#8A5A00">'+x.n+' sin entregar</span>':'')+'</small></div><span class="np '+(r?(x.p<5?'r':'rl'):'b')+'">'+f2(x.p)+'</span></div>'});
   if(!L.length)html+='<div class="vac">Nadie bajo '+min()+' ni con 3 o más trabajos sin entregar. 🎉</div>';
   html+='</div></div><div id="colaBox"></div></div>';
   $('app').innerHTML=html;pintarCola();
@@ -517,15 +525,15 @@ function releer(cid){
 }
 function verCurso(C,vista,asel,tsel){
   $('tt').textContent=C.c;
-  var t=trimAct(C),v=vista||'r';
+  var t=tVer(C),v=vista||'r',act=t===trimAct(C);
   var h='<div class="wrap">'+btnReleer(C)+'<div class="seg noprint"><button class="'+(v==='r'?'on':'')+'" onclick="ir(\'c/'+C.id+'/r\')">Resumen del curso</button><button class="'+(v!=='r'?'on':'')+'" onclick="ir(\'c/'+C.id+'/m\')">Mapa de entregas</button></div>';
   if(v==='r'){
-    var bajo=C.e.filter(function(E){var p=t2(E.pr);return p!=null&&p<min()}).length;
-    h+='<div class="kp"><div><b>'+C.e.length+'</b><span>Estudiantes</span></div><div><b class="rojo">'+bajo+'</b><span>Bajo '+min()+'</span></div><div><b>'+f2(prom(C.e.map(function(E){return E.pr})))+'</b><span>Promedio del curso</span></div></div>';
-    h+='<div class="card"><div class="h">'+ord(t)+' trimestre · total por asignatura</div><div class="tw"><table><tr><th>Estudiante</th>'+C.as.map(function(a){return '<th class="c">'+esc(a)+'</th>'}).join('')+'<th class="c">Promedio</th><th class="c">Pendientes</th></tr>';
-    C.e.map(function(E,i){return {E:E,i:i}}).forEach(function(x){var E=x.E,n=E.pe.filter(function(p){return p.st!=='REC'}).length;
-      h+='<tr style="cursor:pointer" onclick="ir(\'e/'+C.id+'/'+x.i+'\')"><td><b>'+esc(E.n)+'</b></td>'+C.as.map(function(a){var g=E.g.filter(function(y){return y.a===a})[0],T=g?tDe(g,t):null,val=T?(T.tot!=null?T.tot:T.pf):null;return '<td class="c '+cls(val)+'">'+f2(val)+(T&&T.tot==null&&T.pf!=null?'<span class="muted">*</span>':'')+'</td>'}).join('')+
-        '<td class="c nota '+cls(E.pr)+'">'+f2(E.pr)+'</td><td class="c">'+(n?'<span class="pill pr">'+n+'</span>':'—')+'</td></tr>'});
+    var bajo=C.e.filter(function(E){var p=t2(prT(E,C));return p!=null&&p<min()}).length;
+    h+=tSel()+'<div class="kp"><div><b>'+C.e.length+'</b><span>Estudiantes</span></div><div><b class="rojo">'+bajo+'</b><span>Bajo '+min()+'</span></div><div><b>'+f2(prom(C.e.map(function(E){return prT(E,C)})))+'</b><span>Promedio del curso</span></div></div>';
+    h+='<div class="card"><div class="h">'+ord(t)+' trimestre · total por asignatura</div><div class="tw"><table><tr><th>Estudiante</th>'+C.as.map(function(a){return '<th class="c">'+esc(a)+'</th>'}).join('')+'<th class="c">Promedio</th><th class="c">'+(act?'Pendientes':'No entregó (NE)')+'</th></tr>';
+    C.e.map(function(E,i){return {E:E,i:i}}).forEach(function(x){var E=x.E,n=pendT(E,C),pE=prT(E,C);
+      h+='<tr style="cursor:pointer" onclick="ir(\'e/'+C.id+'/'+x.i+(act?'':'/'+t)+'\')"><td><b>'+esc(E.n)+'</b></td>'+C.as.map(function(a){var g=E.g.filter(function(y){return y.a===a})[0],T=g?tDe(g,t):null,val=T?(T.tot!=null?T.tot:T.pf):null;return '<td class="c '+cls(val)+'">'+f2(val)+(T&&T.tot==null&&T.pf!=null?'<span class="muted">*</span>':'')+'</td>'}).join('')+
+        '<td class="c nota '+cls(pE)+'">'+f2(pE)+'</td><td class="c">'+(n?'<span class="pill pr">'+n+'</span>':'—')+'</td></tr>'});
     h+='</table></div><div class="muted" style="margin-top:6px">* parcial: aún sin examen o proyecto, se muestra el promedio de aportes. Toque un estudiante para ver su ficha.</div></div>';
   }else{
     var a=(asel&&C.as.indexOf(asel)>=0)?asel:C.as[0],tm=Number(tsel)||t;window._mapa={id:C.id,a:a,t:tm};
@@ -754,9 +762,9 @@ function mjLista(){
 function mjHoy(){
   var C=DB.cursos[MJ.cid],hoy=hoyCorta(),L=mjRegsDe(C).filter(function(r){return r.fecha===hoy});
   var pend=COLA.filter(function(x){return x.k==='mejora'&&x.op.m.curso===C.c&&x.est!=='OK'});
-  var h=L.map(function(r){return '<div class="li" style="cursor:default"><div class="x"><b>'+esc(r.estudiante)+'</b><small>N° '+esc(r.n)+' · '+esc(r.asignatura)+' · '+esc(r.eval)+' · '+f2(KIT.num_(r.inicial))+' → '+f2(KIT.num_(r.final))+(r.aplicada==='SI'?' · en el cuadro':'')+'</small></div><button class="btn bo" style="padding:6px 9px;font-size:12px" onclick="mjVerReg(\''+esc(String(r.n))+'\')">👁 Constancia</button></div>'}).join('');
+  var h=L.map(function(r){return '<div class="li" style="cursor:default"><div class="x"><b>'+esc(r.estudiante)+'</b><small>N° '+esc(r.n)+' · '+esc(r.asignatura)+' · '+esc(r.eval)+' · '+f2(KIT.num_(r.inicial))+' → '+f2(KIT.num_(r.final))+(r.aplicada==='SI'?' · en el cuadro':'')+'</small></div></div>'}).join('');
   h+=pend.map(function(x){return '<div class="li" style="cursor:default"><div class="x"><b>'+esc(x.op.m.estudiante)+'</b><small>'+esc(x.op.m.asignatura)+' · '+(x.est==='ERR'?'<span class="rojo">'+esc(x.msg)+'</span>':'esperando a su sistema')+'</small></div>'+(x.est==='ERR'?'<span class="pill pr">✗</span>':'<span class="pill pa">⏳</span>')+'</div>'}).join('');
-  $('mjHoy').innerHTML=(h||'<div class="muted">Todavía no hay mejoras registradas hoy en este curso.</div>')+(L.length?'<button class="btn bp" style="width:100%;margin-top:8px" onclick="mjImprimirHoy()">🖨️ Imprimir todas las constancias de hoy</button>':'');
+  $('mjHoy').innerHTML=(h||'<div class="muted">Todavía no hay mejoras registradas hoy en este curso.</div>');
 }
 function mjRegM(C,r){var x=mjQ(C,C.rp.as.map(function(a){return a.a}).indexOf(r.asignatura),r.trim),j=-1;
   if(x)colsDe(C,C.rp.as.map(function(a){return a.a}).indexOf(r.asignatura),r.trim,true).forEach(function(c){if(KIT.norm_(r.eval).indexOf(KIT.norm_(c.et.split(' — ')[0]))===0&&j<0)j=c.j});
@@ -780,7 +788,7 @@ function verMejora(C,ai,t,i){
     '<div class="h" style="margin-top:10px">Nota de la evaluación adicional</div><input type="text" id="mjA" inputmode="decimal" value="'+esc(MJ.adi)+'" placeholder="0 a 10" oninput="MJ.adi=this.value;mjResultado()" style="width:100%;font-size:20px;text-align:center;padding:9px;border:1.5px solid #0B3D91;border-radius:10px">'+
     '<div id="mjRef"></div><label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13.5px"><input type="checkbox" id="mjApl" '+(MJ.apl?'checked':'')+' onchange="MJ.apl=this.checked"> Escribir la nota final en el cuadro de calificaciones</label>'+
     '<div class="h" style="margin-top:10px">Observación (opcional)</div><input type="text" id="mjO" value="'+esc(MJ.obs)+'" oninput="MJ.obs=this.value" style="width:100%;font-size:14px;padding:9px;border:1px solid #C9D8F2;border-radius:10px"></div>';
-  h+='<div class="card" id="mjR"></div><div class="acts"><button class="btn bp" id="mjG" onclick="mjGuardar()">💾 Guardar mejora</button><button class="btn bo" onclick="mjVer(\'CONSTANCIA\')">👁 Constancia</button><button class="btn bo" id="mjSol" onclick="mjVer(\'SOLICITUD\')">👁 Solicitud</button></div><div id="colaBox"></div></div>';
+  h+='<div class="card" id="mjR"></div><div class="acts"><button class="btn bp" id="mjG" onclick="mjGuardar()">💾 Guardar mejora</button></div><div class="muted" style="text-align:center;margin-top:-4px">📄 La solicitud y el registro de mejora se hacen en Sheets (📈 Mejora de calificaciones), con el formato oficial.</div><div id="colaBox"></div></div>';
   $('app').innerHTML=h;mjPintar();pintarCola();
 }
 function mjM(){var C=DB.cursos[MJ.cid],E=C.e[MJ.i];return {curso:C.c,asignatura:C.rp.as[MJ.ai].a,trim:MJ.t,estudiante:E.n,tipo:MJ.tipo,j:MJ.j,adicional:String(MJ.adi).trim().replace(',','.'),aplicar:!!MJ.apl&&MJ.j>=0,obs:MJ.obs}}
@@ -788,7 +796,7 @@ function mjPintar(){
   var C=DB.cursos[MJ.cid],segs=document.querySelectorAll('#app .seg button');
   var A=C.rp.as[MJ.ai],ref=C.mj&&C.mj.ref?C.mj.ref[A.a+'|'+MJ.t]:null,E=C.e[MJ.i],rp=ref?ref[E.n]:null;
   $('mjRef').innerHTML=MJ.tipo==='REFUERZO'&&rp!=null?'<div class="muted" style="margin-top:6px">Promedio del refuerzo académico: <b>'+f2(rp)+'</b> <a href="javascript:void(0)" onclick="$(\'mjA\').value=\''+String(rp).replace('.',',')+'\';MJ.adi=$(\'mjA\').value;mjResultado()">usar esta nota</a></div>':'';
-  $('mjSol').style.display=MJ.tipo==='FORMATIVA'?'':'none';
+  
   if(MJ.j<0){MJ.apl=false;$('mjApl').checked=false;$('mjApl').disabled=true}else $('mjApl').disabled=false;
   [].forEach.call(document.querySelectorAll('#app .card .seg'),function(sg){[].forEach.call(sg.children,function(b){var t={Formativa:'FORMATIVA',Directa:'DIRECTA','Con refuerzo':'REFUERZO'}[b.textContent];if(t)b.className=MJ.tipo===t?'on':''})});
   mjResultado();
@@ -840,7 +848,7 @@ function casBoton(c,id){var a=c.ac||c.accion||null;if(!a)return '';
   if(a.a==='ACT')return '<button class="btn bp" onclick="casAct('+id+')">📤 Marcar actividad enviada</button>';
   if(a.a==='NOTA')return '<button class="btn bp" onclick="casNota('+id+')">📝 Registrar nota adicional</button>';
   if(a.a==='FIRMA')return '<button class="btn bp" onclick="casFirmar('+id+')">'+esc(a.t||'✍ Marcar firmado')+'</button>';
-  if(a.a==='SOL'||a.a==='REG')return '<button class="btn bp" onclick="casDoc('+id+')">'+esc(a.t)+'</button>';
+  if(a.a==='SOL'||a.a==='REG')return '<div class="muted" style="padding:6px 0">📄 Siguiente paso: '+esc(String(a.t||'').replace(/^[^A-Za-zÁÉÍÓÚÑáéíóúñ]+/,''))+'. Hágalo en Sheets (📈 Mejora de calificaciones), con el formato oficial.</div>';
   return ''}
 function casC(id){return DB.glob.casos.lista[id]}
 function casCurso(nom){return cursos().filter(function(C){return C.c===nom})[0]||cursos().filter(function(C){return norm(C.c)===norm(nom)})[0]}
@@ -909,6 +917,47 @@ function ntGuardar(){var C=DB.cursos[NT.cid],x=mjQ(C,NT.ai,NT.t),R=ntCambios();i
   if(R.sob&&!confirm(R.sob+' estudiante(s) ya tienen nota en este casillero y se reemplazará. ¿Continuar?'))return;
   var col=(colsDe(C,NT.ai,NT.t,false).filter(function(c){return c.j===NT.j})[0]||{}).et||'';
   encolar({k:'notas',curso:C.c,asignatura:x.A.a,trim:NT.t,j:NT.j,cambios:R.L},R.L.length+' nota(s) · '+col,C.c).then(function(){NT.v={};ntLista()}).catch(function(e){toast('❌ '+(e.message||e),8000)})}
+
+/* ═════════ ✅ TOMAR ASISTENCIA ═════════
+   La página NO escribe en el registro: deja una ORDEN y su sistema la aplica con la misma función de Sheets.
+   Solo se envían los estudiantes que cambian; con cada uno va lo que la página tenía ese día, y el sistema
+   NO toca a quien ya tenga otra cosa en el registro (por ejemplo, una J puesta después). */
+var AS={cid:null,ai:0,f:null,v:{}};
+function asRegDe(C,E,ai,k){var A=C.rp.as[ai]||{},ri=A.ri||0,L=ri?(E.ax&&E.ax[ri]):E.ar;var r=(L||[]).filter(function(x){return x[0]===k})[0];return r?String(r[1]||'').toUpperCase():''}
+function asPend(C,a,k){var p={};COLA.forEach(function(o){if(o.k==='asis'&&o.est==='PEND'&&o.op.curso===C.c&&o.op.asig===a&&o.op.fecha===k)o.op.marcas.forEach(function(m){p[norm(m.n)]=m.v})});return p}
+function verAsis(){
+  var L=cursoAsigs();if(!L.length)return inicio();
+  if(!AS.cid||!DB.cursos[AS.cid]){AS.cid=L[0].cid;AS.ai=L[0].ai}
+  if(!AS.f)AS.f=hoyK();
+  $('tt').textContent='✅ Tomar asistencia';
+  var h='<div class="wrap"><div class="muted noprint" style="margin-bottom:6px"><a href="#">← Inicio</a></div><div class="card">'+selCursoAsig('asCA',AS.cid,AS.ai,"asCambiar(this.value)")+
+    '<div class="h" style="margin-top:10px">Fecha</div><input type="date" id="asF" value="'+AS.f+'" max="'+hoyK()+'" onchange="asFecha(this.value)" style="width:100%;font-size:15px;padding:8px;border:1px solid #C9D8F2;border-radius:10px">'+
+    '<div id="asAv"></div></div><div class="card" id="asL"></div><div class="acts"><button class="btn bp" id="asG" onclick="asGuardar()">💾 Guardar asistencia</button></div>'+
+    '<div class="muted" style="text-align:center">Todos salen presentes (A). Toque F si faltó o J si justificó.</div><div id="colaBox"></div></div>';
+  $('app').innerHTML=h;asLista();pintarCola();
+}
+function asCambiar(v){var p=v.split('|');AS.cid=p[0];AS.ai=Number(p[1]);AS.v={};verAsis()}
+function asFecha(v){if(!v)return;if(v>hoyK()){toast('No se puede tomar asistencia de un día futuro.');$('asF').value=AS.f;return}AS.f=v;AS.v={};verAsis()}
+function asLista(){
+  var C=DB.cursos[AS.cid],A=C.rp.as[AS.ai],k=AS.f,P=asPend(C,A.a,k),d=new Date(k+'T12:00:00').getDay(),ya=0,h='';
+  C.e.forEach(function(E,i){var antes=asRegDe(C,E,AS.ai,k),p=P[norm(E.n)],v=AS.v[i]!=null?AS.v[i]:(p!=null?p:(antes||'A'));if(antes)ya++;
+    h+='<div class="li" style="cursor:default"><div class="x"><b>'+esc(E.n)+'</b>'+(p!=null?'<small style="color:#8A5A00">⏳ enviado: '+esc(p)+'</small>':(antes&&antes!==v?'<small style="color:#8A5A00">en el registro: '+esc(antes)+'</small>':''))+'</div>'+
+      '<div style="display:flex;gap:4px">'+['A','F','J'].map(function(x){var on=v===x,c={A:'#0B6E4F',F:'#B42318',J:'#8A5A00'}[x];return '<button onclick="asMarca('+i+',\''+x+'\')" style="width:38px;height:34px;border-radius:9px;border:1.5px solid '+c+';font-weight:bold;font-size:14px;font-family:inherit;cursor:pointer;'+(on?'background:'+c+';color:#fff':'background:#fff;color:'+c)+'">'+x+'</button>'}).join('')+'</div></div>'});
+  var R=asCambios();
+  $('asAv').innerHTML=(d===0||d===6?'<div class="muted" style="color:#B42318;margin-top:8px">⚠ Es fin de semana: su registro no tiene columna para ese día.</div>':'')+
+    (ya?'<div class="muted" style="margin-top:8px;color:#8A5A00">📋 Este día ya tiene asistencia en el registro ('+ya+' de '+C.e.length+'). Solo se enviará lo que usted cambie.</div>':'');
+  $('asL').innerHTML='<div class="h">'+esc(A.a)+' · '+esc(fc(k))+'</div><div class="muted" style="margin-bottom:6px">'+R.cuenta.A+' presentes · '+R.cuenta.F+' faltas · '+R.cuenta.J+' justificadas</div>'+(h||'<div class="vac">Sin estudiantes.</div>');
+  var b=$('asG');if(b){b.disabled=!R.L.length;b.textContent=R.L.length?'💾 Guardar asistencia ('+R.L.length+')':'✔ Nada por guardar'}
+}
+function asMarca(i,x){AS.v[i]=x;asLista()}
+function asCambios(){var C=DB.cursos[AS.cid],A=C.rp.as[AS.ai],k=AS.f,P=asPend(C,A.a,k),L=[],cuenta={A:0,F:0,J:0},sob=0;
+  C.e.forEach(function(E,i){var antes=asRegDe(C,E,AS.ai,k),p=P[norm(E.n)],base=p!=null?p:antes,v=AS.v[i]!=null?AS.v[i]:(base||'A');cuenta[v]=(cuenta[v]||0)+1;
+    if(v!==base){L.push({n:E.n,v:v,antes:antes});if(base)sob++}});
+  return {L:L,cuenta:cuenta,sob:sob}}
+function asGuardar(){var C=DB.cursos[AS.cid],A=C.rp.as[AS.ai],k=AS.f,R=asCambios();if(!R.L.length)return;
+  if(R.sob&&!confirm(R.sob+' estudiante(s) ya tienen otra marca ese día y se cambiará. ¿Continuar?'))return;
+  var f=R.L.filter(function(m){return m.v==='F'}).length;
+  encolar({k:'asis',curso:C.c,asig:A.a,fecha:k,marcas:R.L},'Asistencia '+fc(k)+' · '+A.a+' ('+R.L.length+' · '+f+' falta(s))',C.c).then(function(){AS.v={};asLista()}).catch(function(e){toast('❌ '+(e.message||e),8000)})}
 
 /* ═════════ 🧾 CALIFICAR CON RÚBRICA ═════════ */
 var RB={cid:null,ai:0,t:1,j:null,rid:null,i:null,niv:[],np:false,ina:false,atr:false,obs:''};
