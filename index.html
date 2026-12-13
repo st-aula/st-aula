@@ -26,6 +26,28 @@ input[type=search],select{width:100%;font-size:16px;padding:11px 12px;border:1.5
 .pill{display:inline-block;font-size:11.5px;font-weight:bold;border-radius:9px;padding:2px 8px;white-space:nowrap}
 .pr{background:#FDE3E3;color:#C00000}.pv{background:#E3F5EA;color:#00803A}.pa{background:#FFF1CC;color:#8A5A00}.pb{background:#E4EEF9;color:#0B3D91}.pg{background:#F1F3F5;color:#5B6B85}
 .rojo{color:#C00000;font-weight:bold}.ok{color:#00803A;font-weight:bold}
+.csg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cs{text-align:left;background:#F7F9FD;border:1.5px dashed #C9D8F2;border-radius:12px;padding:9px 10px;cursor:pointer;font-family:inherit;color:#0B2545;display:flex;flex-direction:column;gap:3px;min-height:84px}
+.cs.oc{background:#fff;border:1.5px solid #C9D8F2}.cs.sel{border:2px solid #0B3D91;background:#EEF4FF}.cs:hover{border-color:#0B3D91}
+.cs .cn{font-size:11px;font-weight:bold;color:#5B6B85;text-transform:uppercase;letter-spacing:.3px}.cs b{font-size:13.5px;line-height:1.3}.cs small{font-size:11.5px;color:#5B6B85;margin-top:auto}
+.lb{display:block;font-size:11.5px;font-weight:bold;color:#5B6B85;margin:10px 0 4px;text-transform:uppercase;letter-spacing:.3px}
+.in2{width:100%;font-size:16px;padding:10px 12px;border:1.5px solid #C9D8F2;border-radius:12px;background:#fff;color:#0B2545;font-family:inherit}
+textarea.in2{resize:vertical}.row2{display:flex;gap:8px;flex-wrap:wrap}.row2>*{flex:1 1 160px}
+.agw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}@media(max-width:820px){.agw{grid-template-columns:1fr}}
+.agt{display:flex;align-items:center;gap:8px;margin-bottom:8px}.agt b{flex:1;font-size:16px}.agt .btn{padding:6px 12px}
+.agc{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}.agh{text-align:center;font-size:11px;font-weight:bold;color:#5B6B85}
+.agd{border:1px solid #E3EAF7;background:#fff;border-radius:9px;min-height:52px;padding:4px;display:flex;flex-direction:column;gap:3px;cursor:pointer;font-family:inherit;color:#0B2545;text-align:left}
+.agd.sel{border:2px solid #0B3D91;background:#EEF4FF}.agd.hoy>span:first-child{background:#0B3D91;color:#fff;border-radius:50%;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;font-weight:bold}
+.agp{display:flex;flex-wrap:wrap;gap:3px}.agp i{width:8px;height:8px;border-radius:50%;display:block}
+.agl{display:flex;flex-wrap:wrap;gap:12px;margin-top:10px;font-size:12px;color:#5B6B85}.agl i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.agb{display:flex;flex-wrap:wrap;gap:12px;padding:6px 2px 10px;min-height:120px;align-content:flex-start}
+.nt{width:168px;min-height:112px;padding:10px 10px 8px;border-radius:4px;font-size:13.5px;line-height:1.4;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 8px rgba(11,37,69,.12);transition:transform .15s}
+.nt:hover{transform:rotate(0) scale(1.03)!important}.nt p{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}.nt.ok p{text-decoration:line-through;opacity:.55}
+.nt.sm{width:140px;min-height:80px;cursor:pointer}@media(max-width:520px){.nt{width:calc(50% - 6px)}.nt.sm{width:calc(50% - 6px)}}.na{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:bold}
+.na button{border:none;background:transparent;font-size:14px;cursor:pointer;color:inherit;padding:2px;min-width:27px;min-height:30px}.na>span:last-child{white-space:nowrap}
+.agf{border-top:1px solid #EEF1F6;padding-top:10px}.agf textarea{width:100%;font-size:16px;padding:10px;border:1.5px solid #C9D8F2;border-radius:12px;font-family:inherit;resize:vertical}
+.agr{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}.agsw{display:flex;gap:6px;flex:1}
+.agsw button{width:28px;height:28px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #C9D8F2;cursor:pointer}.agsw button.on{box-shadow:0 0 0 2px #0B2545}
 table{border-collapse:collapse;width:100%;font-size:13px}th{background:#0B3D91;color:#fff;padding:7px 6px;text-align:left;font-size:12px;position:sticky;top:0}
 td{border-bottom:1px solid #EEF1F6;padding:7px 6px;vertical-align:top}.c{text-align:center}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -307,6 +329,8 @@ function ruta(){
   if(h[0]==='notas')return verNotas();
   if(h[0]==='asis')return verAsis();
   if(h[0]==='rub')return verRubrica();
+  if(h[0]==='act')return verActv();
+  if(h[0]==='agenda')return verAgenda();
   if(h[0]==='cursos')return verCursos();
   if(h[0]==='cambios')return verCambios();
   if(h[0]==='r'&&DB.cursos[h[1]])return verReporte(DB.cursos[h[1]],Number(h[2]),h[3]||'comp',h[4]||'TODAS',h[5]||String(trimAct(DB.cursos[h[1]])));
@@ -320,14 +344,14 @@ var ICO={home:'<path d="M5 12H3l9-9 9 9h-2"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2
  pencil:'<path d="M4 20h4L18.5 9.5a2.83 2.83 0 1 0-4-4L4 16v4"/><path d="m13.5 6.5 4 4"/>',list:'<path d="m3.5 5.5 1.5 1.5 2.5-2.5"/><path d="m3.5 11.5 1.5 1.5 2.5-2.5"/><path d="m3.5 17.5 1.5 1.5 2.5-2.5"/><path d="M11 6h9M11 12h9M11 18h9"/>',
  trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',clip:'<path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="2"/>',
  bell:'<path d="M10 5a2 2 0 1 1 4 0 7 7 0 0 1 4 6v3a4 4 0 0 0 2 3H4a4 4 0 0 0 2-3v-3a7 7 0 0 1 4-6"/><path d="M9 17v1a3 3 0 0 0 6 0v-1"/>',plus:'<path d="M12 5v14M5 12h14"/>',
- check:'<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>'};
+ check:'<circle cx="12" cy="12" r="9"/><path d="m9 12 2 2 4-4"/>',grid:'<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><path d="M13 16.5h7M16.5 13v7"/>',note:'<path d="M5 4h14v11l-5 5H5z"/><path d="M14 20v-5h5"/><path d="M8 9h8M8 12h5"/>'};
 function ic(n){return '<svg class="svg" viewBox="0 0 24 24" aria-hidden="true">'+(ICO[n]||'')+'</svg>'}
 function nCasos(){var G=DB&&DB.glob&&DB.glob.casos;if(!G)return 0;return (G.lista||[]).filter(function(c){return c.vencido||c.etapa==='ENVIAR'}).length}
 function nCambios(){try{return colaPend().length}catch(e){return 0}}
 function navPintar(){
-  if(!DB)return;var r=location.hash.replace(/^#/,'').split('/')[0],k={'':'ini',e:'cur',c:'cur',r:'cur',cursos:'cur',notas:'not',asis:'asi',rub:'rub',mej:'mej',casos:'cas',cambios:'cam'}[r]||'';
+  if(!DB)return;var r=location.hash.replace(/^#/,'').split('/')[0],k={'':'ini',e:'cur',c:'cur',r:'cur',cursos:'cur',notas:'not',asis:'asi',rub:'rub',mej:'mej',casos:'cas',cambios:'cam',act:'act',agenda:'age'}[r]||'';
   var nc=nCasos(),np=nCambios(),bd=function(n){return n?'<i class="bdg">'+n+'</i>':''};
-  var it=[['ini','','home','Inicio'],['cur','cursos','school','Cursos'],['not','notas','pencil','Registrar notas'],['asi','asis','check','Tomar asistencia'],['rub','rub','list','Calificar con rúbrica'],['mej','mej','trend','Mejoras'],['cas','casos','clip','Mis casos',nc],['cam','cambios','bell','Cambios enviados',np]];
+  var it=[['ini','','home','Inicio'],['cur','cursos','school','Cursos'],['not','notas','pencil','Registrar notas'],['asi','asis','check','Tomar asistencia'],['rub','rub','list','Calificar con rúbrica'],['act','act','grid','Actividades y casilleros'],['mej','mej','trend','Mejoras'],['cas','casos','clip','Mis casos',nc],['age','agenda','note','Mi agenda'],['cam','cambios','bell','Cambios enviados',np]];
   var m=DB.meta||{},doc=String(m.docente||'Docente'),ini=doc.replace(/^(mgtr|lic|msc|dr|ing)\.?\s+/i,'').split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join('').toUpperCase();
   $('side').innerHTML='<div class="lg"><span class="ini">'+esc(ini||'D')+'</span><div><b>Sistema docente</b><small>'+esc(ultimaHora()||'')+'</small></div></div>'+
     it.map(function(x){return '<a class="'+(k===x[0]?'on':'')+'" onclick="ir(\''+x[1]+'\')">'+ic(x[2])+'<span>'+x[3]+'</span>'+bd(x[4]||0)+'</a>'}).join('');
@@ -355,8 +379,8 @@ function inicio(){
   C.forEach(function(c){c.e.forEach(function(E){tot++;var p=t2(prT(E,c));if(p!=null){con++;if(p<min())bajo++}if(tVer(c)===trimAct(c)?E.pe.some(function(x){return x.st==='VENC'||x.st==='CLASE'}):neTrim(E,tVer(c))>0)ne++})});var tv=VT||trimAct(null),tl=ord(tv)+' trimestre'+(VT?'':' · actual');
   var m=DB.meta||{},pc=con?(con-bajo)/con:0,nc=nCasos();
   html+='<div class="hero noprint"><div class="d">'+esc(fechaHoy())+'</div><div class="g">'+saludo()+(m.docente?', '+esc(String(m.docente).split(/\s+/).slice(0,2).join(' ')):'')+'</div><div class="u">'+ic('check')+' '+esc(ultimaHora()||'Sin datos todavía')+'</div></div>';
-  html+='<div class="wrap" style="padding-top:0"><div class="card sbox over" style="padding:10px 12px"><input type="search" id="q" placeholder="🔎 Buscar estudiante (nombre o apellido)…" autocomplete="off" oninput="buscar()"><div id="sug"></div></div>';
-  html+='<div class="kp qa noprint">'+[['notas','pencil','Registrar notas',0],['asis','check','Tomar asistencia',0],['rub','list','Calificar con rúbrica',0],['mej','trend','Mejoras',0],['casos','clip','Mis casos',nc]].map(function(x){
+  html+='<div class="wrap" style="padding-top:0"><div class="card sbox over" style="padding:10px 12px"><input type="search" id="q" placeholder="🔎 Buscar estudiante (nombre o apellido)…" autocomplete="off" oninput="buscar()"><div id="sug"></div></div><div id="agHoy"></div>';
+  html+='<div class="kp qa noprint">'+[['notas','pencil','Registrar notas',0],['asis','check','Tomar asistencia',0],['rub','list','Calificar con rúbrica',0],['act','grid','Actividades y casilleros',0],['mej','trend','Mejoras',0],['casos','clip','Mis casos',nc],['agenda','note','Mi agenda',0]].map(function(x){
     return '<div onclick="ir(\''+x[0]+'\')"><b class="qi">'+ic(x[1])+(x[3]?'<i class="bdg">'+x[3]+'</i>':'')+'</b><span>'+x[2]+'</span></div>'}).join('')+'</div>';
   html+=tSel()+'<div class="kp"><div><b>'+C.length+'</b><span>Cursos</span></div><div><b>'+tot+'</b><span>Estudiantes</span></div><div style="background:#FDE3E3;border-color:#F7C9C9"><b class="rojo">'+bajo+'</b><span style="color:#9B1C1C">Bajo '+min()+' ('+tl+')</span></div><div style="background:#FFF1CC;border-color:#F5E0A3"><b style="color:#8A5A00">'+ne+'</b><span style="color:#8A5A00">Con trabajos sin entregar</span></div></div>';
   html+='<div class="grid2"><div><div class="card ring">'+anillo(pc,Math.round(pc*100)+'%','',pc>=.8?'#0B3D91':'#E39A1B')+'<div style="flex:1"><b style="font-size:14.5px">Sobre '+min()+' · '+tl+'</b><div class="muted" style="margin-top:3px">'+(con-bajo)+' de '+con+' estudiantes con promedio</div></div></div>';
@@ -367,7 +391,7 @@ function inicio(){
   L.slice(0,40).forEach(function(x){var r=x.p!=null&&x.p<min();html+='<div class="li" onclick="ir(\'e/'+x.c.id+'/'+x.i+(VT?'/'+VT:'')+'\')"><span class="av '+(r?'r':'a')+'">'+esc(iniciales(x.E.n))+'</span><div class="x"><b>'+esc(x.E.n)+'</b><small>'+esc(x.c.c)+(x.n?' · <span style="color:#8A5A00">'+x.n+' sin entregar</span>':'')+'</small></div><span class="np '+(r?(x.p<5?'r':'rl'):'b')+'">'+f2(x.p)+'</span></div>'});
   if(!L.length)html+='<div class="vac">Nadie bajo '+min()+' ni con 3 o más trabajos sin entregar. 🎉</div>';
   html+='</div></div><div id="colaBox"></div></div>';
-  $('app').innerHTML=html;pintarCola();
+  $('app').innerHTML=html;pintarCola();try{agInicio()}catch(e){}
 }
 function buscar(){
   var q=norm($('q').value),out='';
@@ -1023,6 +1047,170 @@ function rbPasar(){var C=DB.cursos[RB.cid],rep=[].map.call(document.querySelecto
   encolar({k:'rub_pasar',o:{curso:C.c,asig:C.rp.as[RB.ai].a,trim:RB.t,j:RB.j,reemplazar:rep}},'Pasar rúbricas al registro',C.c).then(function(){$('rbP').innerHTML=''}).catch(function(e){toast('❌ '+(e.message||e),8000)})}
 
 /* ───────── arranque ───────── */
+
+/* ═════════ 📝 ACTIVIDADES Y CASILLEROS (v36_32) ═════════
+   La página NO escribe en la hoja ACTIVIDADES: deja una ORDEN y su sistema la aplica con las funciones del módulo
+   (casillero libre, fechas, y que la actividad siga siendo la misma que se ve aquí). */
+var AC={cid:null,ai:0,t:1,g:null,i:null,v:{}};
+function acMapa(C,ai,t){
+  var x=mjQ(C,ai,t);if(!x)return null;
+  var cols=x.Q.cols,A=x.A,idx=KIT.indexarActividades_(C.rp.acts||[]),nal=0;
+  C.e.forEach(function(E){if(mjFila(C,E,ai,x.qi))nal++});
+  var cnt=function(j){var n=0;C.e.forEach(function(E){var v=mjFila(C,E,ai,x.qi);if(v&&v[j]!==''&&v[j]!=null)n++});return n};
+  var caja=function(comp,n,j){return {comp:comp,n:n,j:j,notas:cnt(j),act:idx[KIT.claveAct_(C.c,A.a,t,comp,n)]||null}};
+  var G=[],por={};
+  (cols.insumos||[]).forEach(function(c){var et=KIT.etiquetaComp_(c);if(!por[et]){por[et]={comp:et,it:[]};G.push(por[et])}por[et].it.push(caja(et,c.n,c.j))});
+  G.forEach(function(g){g.it.sort(function(a,b){return a.n-b.n})});
+  if(cols.proyecto!=null)G.push({comp:'Proyecto interdisciplinario',it:[caja('Proyecto interdisciplinario',1,cols.proyecto)]});
+  if(cols.examen!=null)G.push({comp:'Examen',it:[caja('Examen',1,cols.examen)]});
+  return {A:A,G:G,nal:nal};
+}
+function acPend(C,A,t){var P={};COLA.forEach(function(o){if(o.est!=='PEND'||(o.k!=='actv_guardar'&&o.k!=='actv_mover'))return;var x=o.op.o;if(x.curso!==C.c||x.asig!==A.a||Number(x.trim)!==Number(t))return;P[x.comp+'|'+x.n]=1;if(o.k==='actv_mover'&&x.ver)P[x.ver.k]=1});return P}
+function verActv(){
+  if(!necesitaKit())return;
+  var L=cursoAsigs();if(!L.length)return inicio();
+  if(!AC.cid||!DB.cursos[AC.cid]){AC.cid=L[0].cid;AC.ai=L[0].ai;AC.t=trimAct(DB.cursos[AC.cid])}
+  var C=DB.cursos[AC.cid],M=acMapa(C,AC.ai,AC.t);$('tt').textContent='📝 Actividades y casilleros';
+  var h='<div class="wrap"><div class="muted noprint" style="margin-bottom:6px"><a href="#">← Inicio</a></div><div class="card">'+selCursoAsig('acCA',AC.cid,AC.ai,"acCambiar(this.value)")+segTrim(AC.t,'acTrim')+'</div>';
+  if(!M){$('app').innerHTML=h+'<div class="card vac">No hay hoja de este trimestre en el cuadro.</div></div>';return}
+  var P=acPend(C,M.A,AC.t),libres=0,ocup=0;
+  M.G.forEach(function(g,gi){
+    h+='<div class="card"><div class="h">'+esc(g.comp)+'</div><div class="csg">';
+    g.it.forEach(function(b,ii){var a=b.act,pend=P[b.comp+'|'+b.n];if(a)ocup++;else libres++;
+      h+='<button class="cs'+(a?' oc':'')+(AC.g===gi&&AC.i===ii?' sel':'')+'" onclick="acAbrir('+gi+','+ii+')"><span class="cn">'+(g.comp==='Examen'||g.comp==='Proyecto interdisciplinario'?esc(g.comp):'Insumo '+b.n)+(pend?' <i class="pill pa">⏳</i>':'')+'</span>'+
+        '<b>'+(a?esc(a.titulo):'Libre')+'</b><small>'+(a&&a.entrega?'Entrega '+esc(fc(a.entrega))+' · ':'')+b.notas+'/'+M.nal+' con nota</small></button>'});
+    h+='</div></div>'});
+  h+='<div class="muted" style="margin:-2px 0 10px">'+ocup+' casillero(s) con actividad · '+libres+' libre(s). Toque un casillero para crear, corregir o mover su actividad.</div>';
+  h+='<div id="acF"></div><div id="colaBox"></div></div>';
+  $('app').innerHTML=h;pintarCola();if(AC.g!=null)acForm();
+}
+function acCambiar(v){var p=v.split('|');AC.cid=p[0];AC.ai=Number(p[1]);AC.g=AC.i=null;verActv()}
+function acTrim(t){AC.t=t;AC.g=AC.i=null;verActv()}
+function acAbrir(gi,ii){AC.g=gi;AC.i=ii;AC.v={};verActv();var f=$('acF');if(f&&f.scrollIntoView)f.scrollIntoView({behavior:'smooth',block:'start'})}
+function acCaja(){var C=DB.cursos[AC.cid],M=acMapa(C,AC.ai,AC.t);if(!M||!M.G[AC.g])return null;return {C:C,M:M,b:M.G[AC.g].it[AC.i]}}
+function acForm(){
+  var X=acCaja();if(!X||!X.b){AC.g=AC.i=null;return}
+  var b=X.b,a=b.act,nom=(b.comp==='Examen'||b.comp==='Proyecto interdisciplinario'?b.comp:b.comp+' · Insumo '+b.n),sinFila=a&&!a.fila;
+  var h='<div class="card" style="border:2px solid #0B3D91"><div class="h">'+(a?'Actividad de ':'Nueva actividad en ')+esc(nom)+'</div>';
+  if(sinFila)h+='<div class="ban a" style="margin-bottom:8px">Para corregir o mover esta actividad desde aquí, primero pulse una vez «📤 Enviar todos mis cursos» en su sistema.</div>';
+  var v=function(k,d){return AC.v[k]!=null?AC.v[k]:(d||'')};
+  h+='<label class="lb">Título</label><input class="in2" id="acTi" maxlength="200" value="'+esc(v('ti',a&&a.titulo))+'" placeholder="Taller de ecuaciones">'+
+    '<div class="row2"><div><label class="lb">Fecha de envío</label><input class="in2" type="date" id="acEn" value="'+esc(v('en',a&&a.envio))+'"></div><div><label class="lb">Fecha de entrega</label><input class="in2" type="date" id="acEt" value="'+esc(v('et',a&&a.entrega))+'"></div></div>'+
+    '<label class="lb">Indicaciones (opcional)</label><textarea class="in2" id="acDe" rows="3" maxlength="2000">'+esc(v('de',a&&a.ind))+'</textarea>'+
+    '<label class="lb">Enlace del documento (opcional)</label><input class="in2" id="acLk" value="'+esc(v('lk',a&&a.enlace))+'" placeholder="https://drive.google.com/…">'+
+    '<div class="rojo" id="acEr" style="font-size:13px;min-height:18px;margin-top:6px"></div>'+
+    '<div class="acts" style="margin-top:4px"><button class="btn bp" onclick="acGuardar()"'+(sinFila?' disabled style="opacity:.5"':'')+'>💾 '+(a?'Guardar cambios':'Crear actividad')+'</button><button class="btn bo" onclick="AC.g=AC.i=null;verActv()">Cancelar</button></div>';
+  if(a&&!sinFila){
+    var L=[];X.M.G.forEach(function(g){g.it.forEach(function(c){if(!c.act)L.push(c)})});
+    h+='<div style="border-top:1px solid #EEF1F6;margin-top:10px;padding-top:10px"><label class="lb">Mover esta actividad a otro casillero libre</label>'+
+      (L.length?'<div class="row2"><select id="acMv">'+L.map(function(c,k){return '<option value="'+k+'">'+esc(c.comp==='Examen'||c.comp==='Proyecto interdisciplinario'?c.comp:c.comp+' · Insumo '+c.n)+(c.notas?' (ya tiene '+c.notas+' nota(s))':'')+'</option>'}).join('')+'</select><button class="btn bo" onclick="acMover()">↪ Mover</button></div>':'<div class="muted">No hay casilleros libres en este trimestre.</div>')+'</div>';
+    AC.libres=L;
+  }
+  h+='</div>';$('acF').innerHTML=h;
+  ['acTi','acEn','acEt','acDe','acLk'].forEach(function(id,k){var e=$(id);if(e)e.oninput=function(){AC.v[['ti','en','et','de','lk'][k]]=e.value;$('acEr').textContent=''}});
+}
+function acGuardar(){
+  var X=acCaja();if(!X)return;var b=X.b,a=b.act,ti=$('acTi').value.trim(),en=$('acEn').value,et=$('acEt').value,de=$('acDe').value.trim(),lk=$('acLk').value.trim(),er=$('acEr');
+  if(!ti){er.textContent='Escriba el título de la actividad.';$('acTi').focus();return}
+  if(en&&et&&et<en){er.textContent='La fecha de entrega no puede ser anterior a la de envío.';return}
+  if(lk&&!/^https:\/\/\S+$/i.test(lk)){er.textContent='El enlace debe empezar con https://';return}
+  if(a&&a.titulo===ti&&(a.envio||'')===en&&(a.entrega||'')===et&&(a.ind||'')===de&&(a.enlace||'')===lk){er.textContent='No hay cambios que guardar.';return}
+  var o={curso:X.C.c,asig:X.M.A.a,trim:AC.t,comp:b.comp,n:b.n,titulo:ti,envio:en,entrega:et,desc:de,enlace:lk,fila:a?a.fila:''};
+  if(a)o.ver={titulo:a.titulo,comp:a.componente,n:a.insumo,k:b.comp+'|'+b.n};
+  encolar({k:'actv_guardar',o:o},(a?'Corregir actividad «':'Crear actividad «')+ti+'» · '+b.comp+(b.comp==='Examen'||b.comp==='Proyecto interdisciplinario'?'':' '+b.n),X.C.c).then(function(){AC.g=AC.i=null;AC.v={};verActv()}).catch(function(e){er.textContent=e.message||String(e)});
+}
+function acMover(){
+  var X=acCaja();if(!X||!X.b.act)return;var b=X.b,a=b.act,d=(AC.libres||[])[Number($('acMv').value)];if(!d)return;
+  var aviso=[];if(b.notas)aviso.push('El casillero actual tiene '+b.notas+' nota(s): las notas NO se mueven, se quedan donde están.');if(d.notas)aviso.push('El casillero de destino ya tiene '+d.notas+' nota(s).');
+  if(aviso.length&&!confirm(aviso.join('\n')+'\n\n¿Mover la actividad de todos modos?'))return;
+  var o={curso:X.C.c,asig:X.M.A.a,trim:AC.t,comp:d.comp,n:d.n,fila:a.fila,ver:{titulo:a.titulo,comp:a.componente,n:a.insumo,k:b.comp+'|'+b.n}};
+  encolar({k:'actv_mover',o:o},'Mover «'+a.titulo+'» a '+d.comp+(d.comp==='Examen'||d.comp==='Proyecto interdisciplinario'?'':' '+d.n),X.C.c).then(function(){AC.g=AC.i=null;verActv()}).catch(function(e){$('acEr').textContent=e.message||String(e)});
+}
+
+/* ═════════ 🗒️ MI AGENDA PERSONAL (v36_32) ═════════
+   Notitas del docente. Se guardan en Firebase, colección «agenda», que SOLO la cuenta del docente puede leer y escribir.
+   No pasa por el sistema ni por «Enviar todos mis cursos»: se ve al instante en todos sus dispositivos. */
+var AG={L:[],ok:false,err:'',y:null,m:null,d:null,col:'yellow',ed:null,carg:null};
+var AG_C={yellow:['Pendiente','#FFF4B8','#5C4A00','#E8C930'],magenta:['Urgente','#FFD9E8','#7A1240','#E0548C'],blue:['Reunión','#D8E8FF','#0B3D91','#5A8FE0'],green:['Idea','#DDF3D8','#1E5A12','#5FB34E'],violet:['Personal','#E8DEFF','#4B2A8A','#8F6AD8']};
+var AG_K='cacha_agenda_v1';
+function agStore(){return personal()?localStorage:sessionStorage}
+function agLocal(){try{var x=JSON.parse(agStore().getItem(AG_K)||'null');if(x&&Array.isArray(x))return x}catch(e){}return null}
+function agGuardarLocal(){try{agStore().setItem(AG_K,JSON.stringify(AG.L))}catch(e){}}
+function agDe(d){var f=d.fields||{},g=function(k){return f[k]?(f[k].stringValue!=null?f[k].stringValue:f[k].booleanValue!=null?f[k].booleanValue:f[k].integerValue!=null?Number(f[k].integerValue):null):null};
+  return {id:d.name.split('/').pop(),f:String(g('f')||''),c:AG_C[g('c')]?g('c'):'yellow',tx:String(g('tx')||''),ok:g('ok')===true,t:Number(g('t')||0),u:Number(g('u')||0)}}
+function agCampos(n){return {fields:{f:{stringValue:n.f},c:{stringValue:n.c},tx:{stringValue:n.tx},ok:{booleanValue:!!n.ok},t:{integerValue:String(n.t)},u:{integerValue:String(n.u)}}}}
+function agErr(r){if(r.status===403)throw new Error('Firebase no permite guardar la agenda todavía: publique las reglas NUEVAS (en su sistema: 🌐 Página web rápida › paso 5).');if(!r.ok)throw new Error('No se pudo guardar (HTTP '+r.status+'). Revise su internet.');return r}
+function agCargar(forzar){
+  if(AG.carg&&!forzar)return AG.carg;
+  if(!AG.ok){var c=agLocal();if(c){AG.L=c;AG.ok=true}}
+  if(CFG.demo){AG.ok=true;return AG.carg=Promise.resolve(AG.L)}
+  var todo=[],pag=function(tok,pt){return fetch(urlDocs()+'/agenda?pageSize=300'+(pt?'&pageToken='+encodeURIComponent(pt):''),{headers:{'Authorization':'Bearer '+tok}}).then(function(r){agErr(r);return r.json()}).then(function(j){(j.documents||[]).forEach(function(d){todo.push(agDe(d))});return j.nextPageToken&&todo.length<3000?pag(tok,j.nextPageToken):todo})};
+  AG.carg=USER.getIdToken().then(function(tok){return pag(tok,'')}).then(function(L){AG.L=L;AG.ok=true;AG.err='';agGuardarLocal();return L}).catch(function(e){AG.err=e.message||String(e);AG.carg=null;throw e});
+  return AG.carg;
+}
+function agEscribir(n,borrar){
+  if(CFG.demo){agGuardarLocal();return Promise.resolve()}
+  return USER.getIdToken().then(function(tok){var u=urlDocs()+'/agenda/'+encodeURIComponent(n.id),H={'Content-Type':'application/json','Authorization':'Bearer '+tok};
+    return fetch(u,{method:borrar?'DELETE':'PATCH',headers:H,body:borrar?undefined:JSON.stringify(agCampos(n))})}).then(agErr).then(function(){agGuardarLocal()});
+}
+function agDia(k){return AG.L.filter(function(n){return n.f===k}).sort(function(a,b){return (a.ok-b.ok)||(a.t-b.t)})}
+function agK(y,m,d){return y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0')}
+var AG_M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function verAgenda(){
+  $('tt').textContent='🗒️ Mi agenda';
+  var hoy=new Date();if(AG.y==null){AG.y=hoy.getFullYear();AG.m=hoy.getMonth();AG.d=hoy.getDate()}
+  $('app').innerHTML='<div class="wrap"><div class="muted noprint" style="margin-bottom:6px"><a href="#">← Inicio</a></div><div id="agB"><div class="card vac">Cargando su agenda…</div></div></div>';
+  if(AG.ok)agPintar();
+  agCargar(true).then(function(){if(location.hash==='#agenda')agPintar()}).catch(function(e){if(location.hash==='#agenda'){if(AG.ok)agPintar();else $('agB').innerHTML='<div class="card"><div class="ban r">'+esc(e.message||e)+'</div></div>'}});
+}
+function agPintar(){
+  var b=$('agB');if(!b)return;
+  var y=AG.y,m=AG.m,hk=hoyK(),sel=agK(y,m,AG.d),f=(new Date(y,m,1).getDay()+6)%7,nd=new Date(y,m+1,0).getDate();
+  var h='<div class="agw"><div class="card"><div class="agt"><button class="btn bo" onclick="agMes(-1)" aria-label="Mes anterior">‹</button><b>'+AG_M[m].charAt(0).toUpperCase()+AG_M[m].slice(1)+' '+y+'</b><button class="btn bo" onclick="agMes(1)" aria-label="Mes siguiente">›</button><button class="btn bo" onclick="agHoy()">Hoy</button></div><div class="agc">';
+  h+=['L','M','M','J','V','S','D'].map(function(x){return '<div class="agh">'+x+'</div>'}).join('');
+  for(var i=0;i<f;i++)h+='<div></div>';
+  for(var d=1;d<=nd;d++){var k=agK(y,m,d),L=agDia(k);
+    h+='<button class="agd'+(k===sel?' sel':'')+(k===hk?' hoy':'')+'" onclick="agSel('+d+')"><span>'+d+'</span><span class="agp">'+L.slice(0,6).map(function(n){return '<i style="background:'+AG_C[n.c][3]+';opacity:'+(n.ok?.35:1)+'"></i>'}).join('')+'</span></button>'}
+  h+='</div><div class="agl">'+Object.keys(AG_C).map(function(c){return '<span><i style="background:'+AG_C[c][3]+'"></i>'+AG_C[c][0]+'</span>'}).join('')+'</div></div>';
+  var L=agDia(sel),pend=L.filter(function(n){return !n.ok}).length,dd=new Date(y,m,AG.d);
+  h+='<div class="card"><div class="agt" style="justify-content:space-between"><b>'+['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][dd.getDay()]+' '+AG.d+' de '+AG_M[m]+'</b><span class="muted">'+(pend?pend+' por resolver':'')+'</span></div><div class="agb">';
+  h+=L.length?L.map(function(n,i){var C=AG_C[n.c];return '<div class="nt'+(n.ok?' ok':'')+'" style="background:'+C[1]+';color:'+C[2]+';transform:rotate('+[-2,1.5,-1,2,-1.5][i%5]+'deg)"><p>'+esc(n.tx)+'</p><div class="na"><span>'+C[0]+'</span><span><button onclick="agOk(\''+n.id+'\')" title="Marcar resuelta" aria-label="Marcar resuelta">✓</button><button onclick="agEditar(\''+n.id+'\')" title="Editar" aria-label="Editar">✎</button><button onclick="agBorrar(\''+n.id+'\')" title="Quitar" aria-label="Quitar">🗑</button></span></div></div>'}).join(''):'<div class="muted" style="padding:8px 2px">Nada anotado este día. Escriba abajo y pegue una notita.</div>';
+  var e=AG.ed?AG.L.filter(function(n){return n.id===AG.ed})[0]:null;
+  h+='</div><div class="agf"><textarea id="agTx" rows="2" maxlength="600" placeholder="Llamar al DECE por el caso de 9.º B">'+esc(e?e.tx:'')+'</textarea>'+
+    '<div class="agr"><div class="agsw">'+Object.keys(AG_C).map(function(c){return '<button class="'+((e?e.c:AG.col)===c?'on':'')+'" style="background:'+AG_C[c][3]+'" title="'+AG_C[c][0]+'" aria-label="'+AG_C[c][0]+'" onclick="agColor(\''+c+'\')"></button>'}).join('')+'</div>'+
+    (e?'<input type="date" id="agFe" value="'+esc(e.f)+'" class="in2" style="width:auto">':'')+
+    '<button class="btn bp" onclick="agAgregar()">'+(e?'💾 Guardar cambios':'＋ Pegar notita')+'</button>'+(e?'<button class="btn bo" onclick="AG.ed=null;agPintar()">Cancelar</button>':'')+'</div><div class="rojo" id="agEr" style="font-size:13px;min-height:18px"></div></div></div>';
+  h+='<div class="muted" style="text-align:center">Sus notitas son privadas: solo su cuenta las ve. Anote asuntos, no datos sensibles de estudiantes (diagnósticos, cédulas, teléfonos).</div></div>';
+  b.innerHTML=h;var t=$('agTx');if(t)t.oninput=function(){$('agEr').textContent=''};
+}
+function agMes(k){AG.m+=k;if(AG.m<0){AG.m=11;AG.y--}if(AG.m>11){AG.m=0;AG.y++}AG.d=1;AG.ed=null;agPintar()}
+function agHoy(){var d=new Date();AG.y=d.getFullYear();AG.m=d.getMonth();AG.d=d.getDate();AG.ed=null;agPintar()}
+function agSel(d){AG.d=d;AG.ed=null;agPintar()}
+function agColor(c){if(AG.ed){var e=AG.L.filter(function(n){return n.id===AG.ed})[0];if(e)e._c=c}AG.col=c;[].forEach.call(document.querySelectorAll('.agsw button'),function(b){b.classList.toggle('on',b.title===AG_C[c][0])})}
+function agFallo(e,antes){AG.L=antes;agGuardarLocal();agPintar();var x=$('agEr');if(x)x.textContent=e.message||String(e);toast('❌ '+(e.message||e),8000)}
+function agAgregar(){
+  var tx=$('agTx').value.trim();if(!tx){$('agEr').textContent='Escriba algo para la notita.';return}
+  var antes=AG.L.map(function(n){return Object.assign({},n)}),now=Date.now(),n;
+  if(AG.ed){n=AG.L.filter(function(x){return x.id===AG.ed})[0];if(!n)return;var fe=$('agFe')&&$('agFe').value;if(fe&&!/^\d{4}-\d{2}-\d{2}$/.test(fe)){$('agEr').textContent='Fecha no válida.';return}
+    n.tx=tx;n.c=n._c||n.c;delete n._c;if(fe)n.f=fe;n.u=now;AG.ed=null}
+  else{n={id:'n'+now.toString(36)+Math.random().toString(36).slice(2,7),f:agK(AG.y,AG.m,AG.d),c:AG.col,tx:tx,ok:false,t:now,u:now};AG.L.push(n)}
+  agPintar();agEscribir(n).catch(function(e){agFallo(e,antes)});
+}
+function agOk(id){var n=AG.L.filter(function(x){return x.id===id})[0];if(!n)return;var antes=AG.L.map(function(x){return Object.assign({},x)});n.ok=!n.ok;n.u=Date.now();agPintar();agEscribir(n).catch(function(e){agFallo(e,antes)})}
+function agEditar(id){AG.ed=id;agPintar();var t=$('agTx');if(t)t.focus()}
+function agBorrar(id){var n=AG.L.filter(function(x){return x.id===id})[0];if(!n||!confirm('¿Quitar esta notita?\n\n'+n.tx))return;var antes=AG.L.map(function(x){return Object.assign({},x)});AG.L=AG.L.filter(function(x){return x.id!==id});agPintar();agEscribir(n,true).catch(function(e){agFallo(e,antes)})}
+/** Tirita de Inicio: lo de hoy y mañana (y lo vencido sin resolver). */
+function agInicio(){
+  var b=$('agHoy');if(!b)return;
+  var pint=function(){var hk=hoyK(),d=new Date();d.setDate(d.getDate()+1);var mk=agK(d.getFullYear(),d.getMonth(),d.getDate());
+    var L=AG.L.filter(function(n){return !n.ok&&n.f&&n.f<=mk}).sort(function(a,b){return a.f<b.f?-1:a.f>b.f?1:a.t-b.t});
+    if(!L.length){b.innerHTML='';return}
+    b.innerHTML='<div class="card"><div class="h">🗒️ Mi agenda · hoy y mañana</div><div class="agb" style="min-height:0">'+L.slice(0,8).map(function(n){var C=AG_C[n.c];return '<div class="nt sm" style="background:'+C[1]+';color:'+C[2]+'" onclick="agIr(\''+n.f+'\')"><p>'+esc(n.tx)+'</p><div class="na"><span>'+(n.f<hk?'Vencida · '+esc(fc(n.f)):n.f===hk?'Hoy':'Mañana')+'</span></div></div>'}).join('')+'</div>'+(L.length>8?'<div class="muted">y '+(L.length-8)+' más…</div>':'')+'<div style="margin-top:6px"><a onclick="ir(\'agenda\')" style="cursor:pointer;font-weight:bold">Abrir mi agenda →</a></div></div>'};
+  if(AG.ok)pint();
+  agCargar(false).then(function(){if($('agHoy'))pint()}).catch(function(){});
+}
+function agIr(k){var p=k.split('-');AG.y=Number(p[0]);AG.m=Number(p[1])-1;AG.d=Number(p[2]);AG.ed=null;ir('agenda')}
+
 function arrancar(){
   vigilarInactividad();
   if(CFG.demo){USER={demo:true};colaCargar();$('app').innerHTML='';actualizar(false);return}
