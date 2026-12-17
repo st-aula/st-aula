@@ -1211,10 +1211,21 @@ function agInicio(){
 }
 function agIr(k){var p=k.split('-');AG.y=Number(p[0]);AG.m=Number(p[1])-1;AG.d=Number(p[2]);AG.ed=null;ir('agenda')}
 
+/* Si config.js llegó vacío o no llegó (falla de GitHub o copia vieja de Chrome), se vuelve a pedir sin usar la copia guardada. */
+function cfgReintentar(n){
+  $('app').innerHTML='<div class="vac">Cargando configuración…'+(n>1?' (intento '+n+' de 3)':'')+'</div>';
+  var sc=document.createElement('script'),hecho=false;
+  var sigue=function(){if(hecho)return;hecho=true;
+    if(window.CACHA_CONFIG&&window.CACHA_CONFIG.apiKey){CFG=window.CACHA_CONFIG;arrancar();return}
+    if(n<3){setTimeout(function(){cfgReintentar(n+1)},1500);return}
+    $('app').innerHTML='<div class="wrap"><div class="card vac">No se pudo cargar la configuración de la página (<b>config.js</b>).<br>Revise su conexión a internet y vuelva a intentar. Si el problema sigue, puede ser una falla momentánea de GitHub: espere unos minutos.<br><br><button class="btn bp" onclick="location.reload()">🔄 Reintentar</button></div></div>'};
+  sc.onload=sigue;sc.onerror=sigue;setTimeout(sigue,8000);
+  sc.src='config.js?r='+Date.now();document.head.appendChild(sc);
+}
 function arrancar(){
   vigilarInactividad();
   if(CFG.demo){USER={demo:true};colaCargar();$('app').innerHTML='';actualizar(false);return}
-  if(!CFG.apiKey){$('app').innerHTML='<div class="wrap"><div class="card vac">Falta el archivo <b>config.js</b>. Descárguelo desde su sistema (🌐 Página web rápida › paso 6) y súbalo junto a esta página.</div></div>';return}
+  if(!CFG.apiKey){cfgReintentar(1);return}
   var c=leerCache();
   if(c){DB=c;encabezado();ruta()}   // se ve al instante con lo último guardado; luego se actualiza
   else $('app').innerHTML='<div class="vac">Cargando…</div>';
