@@ -314,7 +314,7 @@ function parSin(T,L){return L.length&&T&&T.it?T.it.filter(function(x){return par
 function parAct(C,t){return PSEL&&t!=='A'&&parX(C,t,PSEL)?PSEL:0}
 function parPerStr(C,t,p){var x=parX(C,t,p);return x?t+'P'+p+':'+x.desde+':'+x.hasta+':'+(C.pa.prov?1:0)+(x.cerrado?':c'+x.cerrado:''):String(t)}
 /* parcial cerrado: vale el promedio guardado al cerrar (E.pc); si no hay, el calculado */
-function parVal(C,E,t,pa,a,vivo){var x=parX(C,t,pa);if(!x||!x.cerrado||!E.pc)return vivo;var v=E.pc[norm(a)+'|'+t+'P'+pa];return v==null?vivo:v}
+function parVal(C,E,t,pa,a,vivo){var x=parX(C,t,pa);if(!x||!x.cerrado||!E.pc)return vivo;var v=E.pc[norm(a).replace(/[\u201c\u201d\u00ab\u00bb]/g,'"')+'|'+t+'P'+pa];return v==null?vivo:v}
 function verPar(p){PSEL=Number(p)||0;try{localStorage.setItem('pSel',String(PSEL))}catch(e){}ruta()}
 function parSeg(C,t){var L=parL(C,t);if(!L.length||t==='A')return '';var a=parAct(C,t);
   return '<div class="seg noprint" style="margin:6px 0 4px"><button class="'+(a?'':'on')+'" onclick="verPar(0)">Trimestre</button>'+L.map(function(x){return '<button class="'+(a===x.p?'on':'')+'" onclick="verPar('+x.p+')">Parcial '+x.p+(x.cerrado?' 🔒':'')+'</button>'}).join('')+'</div>'+
@@ -539,7 +539,7 @@ function rpArmar(K,C,E,tipo,asig,periodo){
     var cuadros=(A.q||[]).map(function(Q,k){var r=E.rw&&E.rw[ai]?E.rw[ai][k]:null,al={};
       if(r){var notas=[];Object.keys(r[1]||{}).forEach(function(j){notas[+j]=r[1][j]});al[nN]={v:r[0],notas:notas}}
       return {trimestre:Q.t,hoja:Q.hoja,cols:Q.cols,alumnos:al}});
-    var mc=String(periodo).match(/^([123]P[123]):.*:c\d{4}/),cer=mc&&E.pc?E.pc[norm(A.a)+'|'+mc[1]]:null;
+    var mc=String(periodo).match(/^([123]P[123]):.*:c\d{4}/),cer=mc&&E.pc?E.pc[norm(A.a).replace(/[\u201c\u201d\u00ab\u00bb]/g,'"')+'|'+mc[1]]:null;
     return K.armarReporte_(cfg,{curso:A.curso,asignatura:A.a,tutor:A.tutor,est:{nombre:E.n,rep:E.r||'',parentesco:E.p||'',cel:'',correo:''},cerrado:cer==null?null:cer},cuadros,idx,asisAi(ai),String(periodo),hoy)}
   if(asig!=='TODAS'){var ai=rp.as.map(function(a){return a.a}).indexOf(asig);if(ai<0)return null;return K.htmlReporte_(uno(ai),0)}
   var L=rp.as.map(function(_,ai){return uno(ai)});if(!L.length)return null;
