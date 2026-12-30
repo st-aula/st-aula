@@ -299,6 +299,27 @@ function prT(E,C){return tVer(C)===trimAct(C)?E.pr:promEst(E,C,tVer(C))}
 function pendT(E,C){return tVer(C)===trimAct(C)?E.pe.filter(function(p){return p.st!=='REC'}).length:neTrim(E,tVer(C))}
 function verTrim(n){VT=Number(n)===trimAct(null)?null:Number(n);ruta()}
 function tSel(){var t=VT||trimAct(null);return '<div class="seg noprint" style="margin:0 0 10px">'+[1,2,3].map(function(n){return '<button class="'+(t===n?'on':'')+'" onclick="verTrim('+n+')">'+ord(n)+' trim.'+(n===trimAct(null)?' (actual)':'')+'</button>'}).join('')+'</div>'}
+/* ── v37 · PARCIALES: las actividades se agrupan por su fecha de entrega con las fechas de CONFIGURACIÓN.
+   Solo trabajos formativos (sin examen, proyecto ni refuerzos). Promedio como el GESTACA: menos de 1 → 1, NE → 1, INA y vacías no cuentan.
+   La nota del trimestre y la anual NO cambian. */
+var PSEL=0;try{PSEL=Number(localStorage.getItem('pSel'))||0}catch(e){}
+function parL(C,t){return (C&&C.pa&&C.pa.t&&C.pa.t[t])||[]}
+function parX(C,t,p){return parL(C,t).filter(function(x){return x.p===p})[0]||null}
+function parDe(f,L){if(!f)return 0;for(var i=0;i<L.length;i++)if(f>=L[i].desde&&f<=L[i].hasta)return L[i].p;return 0}
+function parFecha(x){return x[3]||x[8]||''}
+function parForm(x){return !/^(examen|proyecto|refuerzo)/i.test(String(x[0]||''))}
+function parItems(T,L,p){return T&&T.it?T.it.filter(function(x){return parForm(x)&&parDe(parFecha(x),L)===p}):[]}
+function parProm(its){var s=0,n=0;its.forEach(function(x){if(x[4]==='OK'&&x[5]!=null){s+=x[5]<1?1:x[5];n++}else if(x[4]==='NE'){s+=1;n++}});return n?Math.round(s/n*100+1e-9)/100:null}
+function parSin(T,L){return L.length&&T&&T.it?T.it.filter(function(x){return parForm(x)&&!parDe(parFecha(x),L)}):[]}
+function parAct(C,t){return PSEL&&t!=='A'&&parX(C,t,PSEL)?PSEL:0}
+function parPerStr(C,t,p){var x=parX(C,t,p);return x?t+'P'+p+':'+x.desde+':'+x.hasta+':'+(C.pa.prov?1:0)+(x.cerrado?':c'+x.cerrado:''):String(t)}
+/* parcial cerrado: vale el promedio guardado al cerrar (E.pc); si no hay, el calculado */
+function parVal(C,E,t,pa,a,vivo){var x=parX(C,t,pa);if(!x||!x.cerrado||!E.pc)return vivo;var v=E.pc[norm(a)+'|'+t+'P'+pa];return v==null?vivo:v}
+function verPar(p){PSEL=Number(p)||0;try{localStorage.setItem('pSel',String(PSEL))}catch(e){}ruta()}
+function parSeg(C,t){var L=parL(C,t);if(!L.length||t==='A')return '';var a=parAct(C,t);
+  return '<div class="seg noprint" style="margin:6px 0 4px"><button class="'+(a?'':'on')+'" onclick="verPar(0)">Trimestre</button>'+L.map(function(x){return '<button class="'+(a===x.p?'on':'')+'" onclick="verPar('+x.p+')">Parcial '+x.p+(x.cerrado?' 🔒':'')+'</button>'}).join('')+'</div>'+
+    (a?'<div class="muted noprint" style="margin-bottom:6px">Parcial '+a+': trabajos con entrega del <b>'+fc(parX(C,t,a).desde)+'</b> al <b>'+fc(parX(C,t,a).hasta)+'</b>'+(parX(C,t,a).cerrado?' · <b style="color:#002060">🔒 cerrado el '+fc(parX(C,t,a).cerrado)+'</b>':(C.pa.prov?' <span style="color:#9C5700">(fechas provisionales)</span>':''))+' · sin examen ni proyecto</div>':'')}
+function parChip(C,t,x){var L=parL(C,t);if(!L.length||!parForm(x))return '';var p=parDe(parFecha(x),L);return p?' <span class="pill pb" style="font-size:10px;padding:1px 6px">P'+p+'</span>':' <span class="pill pr" style="font-size:10px;padding:1px 6px" title="Sin fecha o fuera de las fechas de los parciales">sin parcial</span>'}
 function tDe(g,t){return (g.t||[]).filter(function(x){return Number(x.t)===Number(t)})[0]||null}
 function totTrim(g,t){var T=tDe(g,t);if(!T)return null;return T.tot!=null?T.tot:T.pf}
 function promEst(E,C,t){
@@ -323,6 +344,7 @@ function ruta(){
   $('top').classList.toggle('flat',location.hash.replace(/^#/,'')==='');
   var h=location.hash.replace(/^#/,'').split('/').map(function(x){try{return decodeURIComponent(x)}catch(e){return x}});
   if(h[0]==='e'&&DB.cursos[h[1]])return verEst(DB.cursos[h[1]],Number(h[2]),h[3]);
+  if(h[0]==='p'&&DB.cursos[h[1]])return verReporte(DB.cursos[h[1]],Number(h[2]),'comp','TODAS',parPerStr(DB.cursos[h[1]],Number(h[3]),Number(h[4])));
   if(h[0]==='mej'&&h[1]&&DB.cursos[h[1]])return verMejora(DB.cursos[h[1]],Number(h[2]),Number(h[3]),Number(h[4]));
   if(h[0]==='mej')return verMejoras();
   if(h[0]==='casos')return verCasos();
@@ -403,6 +425,34 @@ function buscar(){
 }
 
 /* ───────── FICHA DEL ESTUDIANTE ───────── */
+function parCurso(C,t,pa){var L=parL(C,t),h='';
+  var fil=C.e.map(function(E,i){var ps=C.as.map(function(a){var g=E.g.filter(function(y){return y.a===a})[0];return parVal(C,E,t,pa,a,parProm(parItems(g?tDe(g,t):null,L,pa)))});
+    var v=ps.filter(function(x){return x!=null});return {E:E,i:i,ps:ps,m:v.length?Math.round(v.reduce(function(s,n){return s+n},0)/v.length*100)/100:null}});
+  var bajo=fil.filter(function(f){return f.m!=null&&t2(f.m)<min()}).length,sin=0;
+  C.e.forEach(function(E){E.g.forEach(function(g){sin=Math.max(sin,parSin(tDe(g,t),L).length)})});
+  h+='<div class="kp"><div><b>'+C.e.length+'</b><span>Estudiantes</span></div><div><b class="rojo">'+bajo+'</b><span>Bajo '+min()+'</span></div><div><b>'+f2(prom(fil.map(function(f){return f.m})))+'</b><span>Promedio del parcial</span></div></div>';
+  h+='<div class="card"><div class="h">'+ord(t)+' trimestre · Parcial '+pa+' · promedio por asignatura</div><div class="tw"><table><tr><th>Estudiante</th>'+C.as.map(function(a,k){return '<th class="c">'+esc(a)+'<br><button class="btn noprint" style="padding:2px 8px;font-size:11px;margin-top:3px" onclick="parCopiar(\''+C.id+'\','+t+','+pa+','+k+')">📋 Copiar</button></th>'}).join('')+'<th class="c">Promedio</th></tr>';
+  fil.forEach(function(f){h+='<tr style="cursor:pointer" onclick="ir(\'e/'+C.id+'/'+f.i+'/'+t+'\')"><td><b>'+esc(f.E.n)+'</b></td>'+f.ps.map(function(v){return '<td class="c '+cls(v)+'">'+f2(v)+'</td>'}).join('')+'<td class="c nota '+cls(f.m)+'">'+f2(f.m)+'</td></tr>'});
+  h+='</table></div><div class="muted" style="margin-top:6px">Promedio del parcial: trabajos formativos con entrega en esas fechas (NE vale 1, como en el GESTACA). «📋 Copiar» copia nombre y promedio de esa asignatura para el GESTACA. La nota del trimestre no cambia.'+(sin?'<br><span style="color:#C00000">⚠ Hay actividades sin fecha o fuera de las fechas de los parciales: no cuentan en ningún parcial (sí en el trimestre). Revíselas en la ficha (marca «sin parcial»).</span>':'')+'</div></div>';
+  return h}
+function parCopiar(cid,t,pa,k){var C=DB.cursos[cid];if(!C)return;var a=C.as[k],L=parL(C,t);
+  var txt=C.e.map(function(E){var g=E.g.filter(function(y){return y.a===a})[0],v=parVal(C,E,t,pa,a,parProm(parItems(g?tDe(g,t):null,L,pa)));return E.n+'\t'+(v==null?'':f2(v))}).join('\n');
+  var ok=function(){toast('📋 '+a+' · Parcial '+pa+': '+C.e.length+' estudiantes copiados (nombre y promedio).')};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,function(){parCopiar2(txt,ok)});else parCopiar2(txt,ok)}
+function parCopiar2(txt,ok){var ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.left='-9999px';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){toast('No se pudo copiar.')}ta.remove()}
+function verParRep(C,i,t,pa){var E=C.e[i];if(!E)return inicio();var x=parX(C,t,pa),L=parL(C,t);if(!x)return verEst(C,i,t);
+  $('tt').textContent='Parcial '+pa+' · '+E.n;var m=DB.meta||{};
+  var h='<div class="wrap"><div class="muted noprint" style="margin-bottom:6px"><a href="#e/'+C.id+'/'+i+'/'+t+'">← '+esc(E.n)+'</a></div><div class="acts noprint"><button class="btn bp" onclick="window.print()">🖨️ Imprimir o guardar PDF</button></div>';
+  h+='<div class="card"><div style="text-align:center"><div style="font-weight:bold;font-size:15px;color:#0B3D91">'+esc(m.inst||'')+'</div><div style="font-weight:bold;margin-top:2px">REPORTE DEL PARCIAL '+pa+' · '+ord(t).toUpperCase()+' TRIMESTRE</div>'+
+    '<div class="muted">Trabajos con entrega del '+fc(x.desde)+' al '+fc(x.hasta)+(C.pa.prov?' (fechas provisionales)':'')+'</div></div>'+
+    '<div class="tw" style="margin-top:8px"><table><tr><td><b>Estudiante:</b> '+esc(E.n)+'</td><td><b>Curso:</b> '+esc(C.c)+'</td></tr><tr><td><b>Docente:</b> '+esc(m.docente||'')+'</td><td><b>Fecha:</b> '+fc(C.f)+'</td></tr></table></div></div>';
+  var tot=[];E.g.forEach(function(g){var its=parItems(tDe(g,t),L,pa);if(!its.length)return;var pp=parProm(its);if(pp!=null)tot.push(pp);
+    h+='<div class="card"><div class="h">'+esc(g.a)+' · promedio del parcial: <span class="'+cls(pp)+'" style="font-weight:bold">'+f2(pp)+'</span></div><div class="tw"><table><tr><th>Actividad</th><th class="c">Entrega</th><th class="c">Estado</th><th class="c">Nota</th></tr>';
+    its.forEach(function(y){var s=EST[y[4]]||EST.OTRO;h+='<tr><td><b>'+esc(y[2])+'</b><br><span class="muted">'+esc(y[0])+'</span></td><td class="c">'+(fc(y[3])||'—')+'</td><td class="c"><span class="pill '+s[1]+'">'+s[0]+'</span></td><td class="c nota '+(y[4]==='NE'?'rojo':cls(y[5]))+'">'+(y[5]!=null?f2(y[5]):esc(y[6]||'—'))+'</td></tr>'});
+    h+='</table></div></div>'});
+  if(!tot.length)h+='<div class="card vac">No hay trabajos registrados en este parcial.</div>';
+  else h+='<div class="card"><div class="h">Promedio general del parcial</div><div style="font-size:22px;font-weight:bold" class="'+cls(prom(tot))+'">'+f2(prom(tot))+'</div><div class="muted">Promedio de las asignaturas en este parcial. NE (no entregó) vale 1. La nota del trimestre se calcula con todos los trabajos del trimestre más el examen y el proyecto.</div></div>';
+  h+='</div>';$('app').innerHTML=h}
 function verEst(C,i,tsel){
   var E=C.e[i];if(!E)return inicio();
   var ta=trimAct(C),t=tsel==='A'?'A':Number(tsel||ta);
@@ -416,8 +466,14 @@ function verEst(C,i,tsel){
   h+='<div class="acts noprint"><button class="btn bp" onclick="ir(\'r/'+C.id+'/'+i+'\')">📄 Reporte</button><button class="btn bw" onclick="app(\'wa\',\''+C.id+'\','+i+')">💬 WhatsApp</button></div>'+
     '<div class="muted noprint" style="margin:-4px 0 10px;text-align:center">Reporte: al instante · WhatsApp: 2 a 4 s (su sistema busca el número y lo registra)</div>';
   // notas por asignatura
-  h+='<div class="card"><div class="h">Calificaciones</div><div class="seg noprint">'+[1,2,3].map(function(n){return '<button class="'+(t===n?'on':'')+'" onclick="ir(\'e/'+C.id+'/'+i+'/'+n+'\')">'+ord(n)+' trim.</button>'}).join('')+'<button class="'+(t==='A'?'on':'')+'" onclick="ir(\'e/'+C.id+'/'+i+'/A\')">Año</button></div>';
-  if(t==='A'){
+  h+='<div class="card"><div class="h">Calificaciones</div><div class="seg noprint">'+[1,2,3].map(function(n){return '<button class="'+(t===n?'on':'')+'" onclick="ir(\'e/'+C.id+'/'+i+'/'+n+'\')">'+ord(n)+' trim.</button>'}).join('')+'<button class="'+(t==='A'?'on':'')+'" onclick="ir(\'e/'+C.id+'/'+i+'/A\')">Año</button></div>'+parSeg(C,t);
+  var pa=parAct(C,t);
+  if(pa){var Lp=parL(C,t);
+    h+='<div class="tw"><table><tr><th>Asignatura</th><th class="c">Trabajos</th><th class="c">No entregó</th><th class="c">Promedio P'+pa+'</th></tr>';
+    E.g.forEach(function(g){var T=tDe(g,t),its=parItems(T,Lp,pa),pp=parVal(C,E,t,pa,g.a,parProm(its)),ne=its.filter(function(x){return x[4]==='NE'}).length;
+      h+='<tr><td><b>'+esc(g.a)+'</b>'+(pp!=null?'<div class="mb" style="max-width:160px"><i style="width:'+Math.round(Math.min(10,pp)*10)+'%;background:'+(pp<min()?'#C00000':'#0B3D91')+'"></i></div>':'')+'</td><td class="c">'+its.length+'</td><td class="c '+(ne?'rojo':'')+'">'+ne+'</td><td class="c nota '+cls(pp)+'">'+f2(pp)+'</td></tr>'});
+    h+='</table></div><div class="acts noprint" style="margin-top:8px"><button class="btn bp" onclick="ir(\'r/'+C.id+'/'+i+'/comp/TODAS/'+encodeURIComponent(parPerStr(C,t,pa))+'\')">📄 Reporte del parcial '+pa+'</button></div>';
+  }else if(t==='A'){
     h+='<div class="tw"><table><tr><th>Asignatura</th><th class="c">1.er</th><th class="c">2.º</th><th class="c">3.er</th><th class="c">Promedio</th></tr>';
     E.g.forEach(function(g){var a=anual(g);h+='<tr><td>'+esc(g.a)+'</td>'+[1,2,3].map(function(n){var v=totTrim(g,n);return '<td class="c '+cls(v)+'">'+f2(v)+'</td>'}).join('')+'<td class="c nota '+cls(a)+'">'+f2(a)+'</td></tr>'});
     h+='</table></div><div class="muted" style="margin-top:6px">Si un trimestre aún no tiene examen y proyecto, se toma el promedio de aportes (parcial).</div>';
@@ -436,10 +492,10 @@ function verEst(C,i,tsel){
   h+='</div>';
   try{h+=mjFicha(C,E,ta)}catch(e){}
   // detalle por asignatura
-  if(t!=='A'){h+='<div class="card"><div class="h">Detalle de actividades · '+ord(t)+' trimestre</div>';
-    E.g.forEach(function(g){var T=tDe(g,t);if(!T||!T.it.length)return;var ne=T.it.filter(function(x){return x[4]==='NE'}).length;
+  if(t!=='A'){h+='<div class="card"><div class="h">Detalle de actividades · '+ord(t)+' trimestre'+(pa?' · Parcial '+pa:'')+'</div>';
+    E.g.forEach(function(g){var T0=tDe(g,t);if(!T0||!T0.it.length)return;var T=pa?{it:parItems(T0,parL(C,t),pa)}:T0;if(!T.it.length)return;var ne=T.it.filter(function(x){return x[4]==='NE'}).length;
       h+='<details class="det"><summary><span>'+esc(g.a)+'</span><span>'+(ne?'<span class="pill pr">'+ne+' no entregó</span> ':'')+'<span class="muted">'+T.it.length+' actividades ▾</span></span></summary><div class="tw"><table><tr><th>Actividad</th><th class="c">Entrega</th><th class="c">Estado</th><th class="c">Nota</th></tr>';
-      T.it.forEach(function(x){var s=EST[x[4]]||EST.OTRO;h+='<tr><td><b>'+esc(x[2])+'</b><br><span class="muted">'+esc(x[0])+(x[1]?' · Insumo '+esc(x[1]):'')+'</span>'+(x[7]?'<br><span class="muted" style="color:#8A5A00">Obs.: '+esc(x[7])+'</span>':'')+'</td><td class="c">'+(fc(x[3])||'—')+'</td><td class="c"><span class="pill '+s[1]+'">'+s[0]+'</span></td><td class="c nota '+(x[4]==='NE'?'rojo':cls(x[5]))+'">'+(x[5]!=null?f2(x[5]):esc(x[6]||'—'))+'</td></tr>'});
+      T.it.forEach(function(x){var s=EST[x[4]]||EST.OTRO;h+='<tr><td><b>'+esc(x[2])+'</b><br><span class="muted">'+esc(x[0])+(x[1]?' · Insumo '+esc(x[1]):'')+'</span>'+(x[7]?'<br><span class="muted" style="color:#8A5A00">Obs.: '+esc(x[7])+'</span>':'')+'</td><td class="c">'+(fc(x[3])||'—')+parChip(C,t,x)+'</td><td class="c"><span class="pill '+s[1]+'">'+s[0]+'</span></td><td class="c nota '+(x[4]==='NE'?'rojo':cls(x[5]))+'">'+(x[5]!=null?f2(x[5]):esc(x[6]||'—'))+'</td></tr>'});
       h+='</table></div></details>'});
     h+='</div>'}
   // asistencia
@@ -483,7 +539,8 @@ function rpArmar(K,C,E,tipo,asig,periodo){
     var cuadros=(A.q||[]).map(function(Q,k){var r=E.rw&&E.rw[ai]?E.rw[ai][k]:null,al={};
       if(r){var notas=[];Object.keys(r[1]||{}).forEach(function(j){notas[+j]=r[1][j]});al[nN]={v:r[0],notas:notas}}
       return {trimestre:Q.t,hoja:Q.hoja,cols:Q.cols,alumnos:al}});
-    return K.armarReporte_(cfg,{curso:A.curso,asignatura:A.a,tutor:A.tutor,est:{nombre:E.n,rep:E.r||'',parentesco:E.p||'',cel:'',correo:''}},cuadros,idx,asisAi(ai),String(periodo),hoy)}
+    var mc=String(periodo).match(/^([123]P[123]):.*:c\d{4}/),cer=mc&&E.pc?E.pc[norm(A.a)+'|'+mc[1]]:null;
+    return K.armarReporte_(cfg,{curso:A.curso,asignatura:A.a,tutor:A.tutor,est:{nombre:E.n,rep:E.r||'',parentesco:E.p||'',cel:'',correo:''},cerrado:cer==null?null:cer},cuadros,idx,asisAi(ai),String(periodo),hoy)}
   if(asig!=='TODAS'){var ai=rp.as.map(function(a){return a.a}).indexOf(asig);if(ai<0)return null;return K.htmlReporte_(uno(ai),0)}
   var L=rp.as.map(function(_,ai){return uno(ai)});if(!L.length)return null;
   var conAsis=L.filter(function(d){return d.asis})[0],asisT=conAsis?conAsis.asis:null;
@@ -505,7 +562,8 @@ function verReporte(C,i,tipo,asig,per){
   var h='<div class="wrap"><div class="muted noprint" style="margin-bottom:6px"><a href="#e/'+C.id+'/'+i+'">← Ficha de '+esc(E.n)+'</a></div>';
   h+='<div class="card noprint"><div class="seg"><button class="'+(tipo==='comp'?'on':'')+'" onclick="ir(\''+sel('comp',asig,per)+'\')">Completo</button><button class="'+(tipo==='res'?'on':'')+'" onclick="ir(\''+sel('res',asig,per)+'\')">Resumen</button></div>';
   if(tipo==='comp')h+='<div style="display:flex;gap:8px;flex-wrap:wrap"><select id="rA" style="flex:2;min-width:180px;font-size:14px;padding:9px" onchange="ir(\''+base+'comp/\'+encodeURIComponent(this.value)+\'/'+per+'\')"><option value="TODAS">Todas mis asignaturas</option>'+C.as.map(function(a){return '<option value="'+esc(a)+'"'+(a===asig?' selected':'')+'>'+esc(a)+'</option>'}).join('')+'</select>'+
-    '<select id="rP" style="flex:1;min-width:140px;font-size:14px;padding:9px" onchange="ir(\''+base+'comp/'+encodeURIComponent(asig)+'/\'+this.value)">'+['1','2','3','TODO'].map(function(p){return '<option value="'+p+'"'+(p===per?' selected':'')+'>'+(p==='TODO'?'Todo el año':ord(p)+' trimestre')+'</option>'}).join('')+'</select></div>';
+    '<select id="rP" style="flex:1;min-width:140px;font-size:14px;padding:9px" onchange="ir(\''+base+'comp/'+encodeURIComponent(asig)+'/\'+this.value)">'+['1','2','3','TODO'].map(function(p){return '<option value="'+p+'"'+(p===per?' selected':'')+'>'+(p==='TODO'?'Todo el año':ord(p)+' trimestre')+'</option>'}).join('')+
+    [1,2,3].map(function(t){return parL(C,t).map(function(x){var v=parPerStr(C,t,x.p);return '<option value="'+v+'"'+(v===per?' selected':'')+'>'+ord(t)+' trim. · Parcial '+x.p+'</option>'}).join('')}).join('')+'</select></div>';
   else h+='<div class="muted">Resumen del '+ord(trimAct(C))+' trimestre (el mismo informe de la «Atención del jueves»).</div>';
   h+='<div class="acts" style="margin:8px 0 0"><button class="btn bp" onclick="imprimirRep()">🖨️ Imprimir</button></div>'+
      '<div style="text-align:center;font-size:12.5px"><a href="javascript:void(0)" onclick="oficial(\''+C.id+'\','+i+',\''+(tipo==='res'?'jue':'rep')+'\')">Versión oficial numerada (PDF en Drive) ↗</a><div class="muted">solo cuando necesite dejar evidencia · tarda unos segundos</div></div></div>';
@@ -553,7 +611,9 @@ function verCurso(C,vista,asel,tsel){
   var h='<div class="wrap">'+btnReleer(C)+'<div class="seg noprint"><button class="'+(v==='r'?'on':'')+'" onclick="ir(\'c/'+C.id+'/r\')">Resumen del curso</button><button class="'+(v!=='r'?'on':'')+'" onclick="ir(\'c/'+C.id+'/m\')">Mapa de entregas</button></div>';
   if(v==='r'){
     var bajo=C.e.filter(function(E){var p=t2(prT(E,C));return p!=null&&p<min()}).length;
-    h+=tSel()+'<div class="kp"><div><b>'+C.e.length+'</b><span>Estudiantes</span></div><div><b class="rojo">'+bajo+'</b><span>Bajo '+min()+'</span></div><div><b>'+f2(prom(C.e.map(function(E){return prT(E,C)})))+'</b><span>Promedio del curso</span></div></div>';
+    var pa=parAct(C,t);
+    if(pa){h+=tSel()+parSeg(C,t)+parCurso(C,t,pa);h+='</div>';$('app').innerHTML=h;return}
+    h+=tSel()+parSeg(C,t)+'<div class="kp"><div><b>'+C.e.length+'</b><span>Estudiantes</span></div><div><b class="rojo">'+bajo+'</b><span>Bajo '+min()+'</span></div><div><b>'+f2(prom(C.e.map(function(E){return prT(E,C)})))+'</b><span>Promedio del curso</span></div></div>';
     h+='<div class="card"><div class="h">'+ord(t)+' trimestre · total por asignatura</div><div class="tw"><table><tr><th>Estudiante</th>'+C.as.map(function(a){return '<th class="c">'+esc(a)+'</th>'}).join('')+'<th class="c">Promedio</th><th class="c">'+(act?'Pendientes':'No entregó (NE)')+'</th></tr>';
     C.e.map(function(E,i){return {E:E,i:i}}).forEach(function(x){var E=x.E,n=pendT(E,C),pE=prT(E,C);
       h+='<tr style="cursor:pointer" onclick="ir(\'e/'+C.id+'/'+x.i+(act?'':'/'+t)+'\')"><td><b>'+esc(E.n)+'</b></td>'+C.as.map(function(a){var g=E.g.filter(function(y){return y.a===a})[0],T=g?tDe(g,t):null,val=T?(T.tot!=null?T.tot:T.pf):null;return '<td class="c '+cls(val)+'">'+f2(val)+(T&&T.tot==null&&T.pf!=null?'<span class="muted">*</span>':'')+'</td>'}).join('')+
